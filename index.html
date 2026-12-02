@@ -453,14 +453,14 @@
     <div class="bg-app-panel border border-app rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-base sm:text-lg font-bold text-gold flex items-center gap-2">⚡ วางต้นฉบับจีน → แปลสร้างตอน Auto</h3>
-          <p class="text-xs text-slate-400 mt-0.5">วางต้นฉบับจีน 1–5 ตอนพร้อมกันได้เลย ระบบจะตัดแบ่งตอน ทยอยแปลตามคลังศัพท์ จัดย่อหน้า และขึ้นตอนใหม่ให้อัตโนมัติ</p>
-        </div>
-        <button id="closeQuickAutoBtn" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-400">✕</button>
-      </div>
-
-      <textarea id="quickAutoInput" rows="10" placeholder="วางต้นฉบับภาษาจีนที่นี่ (เช่น 第1章 ... 第2章 ... หรือวางเนื้อหาดิบๆ ได้เลย)..."
+      <textarea id="quickAutoInput" rows="10" placeholder="วางต้นฉบับภาษาจีนที่นี่ (ก๊อปมาจากหน้าเว็บจีนทั้งดุ้นได้เลย ระบบจะลบเมนูเว็บ โฆษณา และปุ่มกดต่างๆ ออกให้เองอัตโนมัติ)..."
         class="w-full p-3.5 rounded-xl bg-black/40 border border-app text-sm leading-relaxed text-white focus:outline-none focus:border-amber-400"></textarea>
+
+      <!-- แถบแจ้งเตือนการตรวจจับตอน & ล้างขยะเรียลไทม์ -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-black/30 border border-app text-xs">
+        <span id="quickDetectStatus" class="text-slate-400">วางข้อความเพื่อตรวจสอบจำนวนตอนอัตโนมัติ...</span>
+        <button id="cleanQuickInputBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-amber-300 font-medium transition-colors">🧹 ล้างขยะหน้าเว็บทันที</button>
+      </div>
 
       <div class="flex items-center justify-between gap-3">
         <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
@@ -779,76 +779,158 @@
       return div.innerHTML;
     }
 
-    let toastTimer;
+    let toastTimer = null;
     function showToast(msg) {
-      const t = $('toast');
-      if (!t) return;
-      $('toastMsg').textContent = msg;
-      t.classList.remove('translate-y-20', 'opacity-0');
+      const el = $('toast');
+      const txt = $('toastMsg');
+      if (!el || !txt) return;
+      txt.textContent = msg;
+      el.classList.remove('translate-y-20', 'opacity-0');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 3000);
+      toastTimer = setTimeout(() => {
+        el.classList.add('translate-y-20', 'opacity-0');
+      }, 3200);
     }
 
-    function copyText(txt) {
-      const h = $('clipHelper');
-      h.value = txt;
-      h.select();
+    function copyText(text) {
+      const helper = $('clipHelper');
+      if (!helper) return;
+      helper.value = text;
+      helper.select();
       try { document.execCommand('copy'); } catch (e) {}
     }
 
-    function formatQuotes(text, styleOverride) {
+    function formatQuotes(text, style = null) {
       if (!text) return '';
-      const style = styleOverride || (getProj()?.styleBible?.quoteStyle) || 'curly';
-      let normalized = text
-        .replace(/「([^」\n]+)」/g, '“$1”')
-        .replace(/"([^"\n]+)"/g, '“$1”');
-      if (style === 'straight') return normalized.replace(/[“”]/g, '"');
-      if (style === 'corner') return normalized.replace(/“([^”\n]+)”/g, '「$1」');
-      return normalized;
+      let qStyle = style;
+      if (!qStyle) {
+        try {
+          const p = getProj();
+          qStyle = p?.styleBible?.quoteStyle || 'curly';
+        } catch (e) { qStyle = 'curly'; }
+      }
+      let out = text.replace(/[「『“”"]/g, (m) => m);
+      if (qStyle === 'curly') {
+        out = out.replace(/[「『]/g, '“').replace(/[」』]/g, '”');
+        out = out.replace(/"([^"\n]+)"/g, '“$1”');
+      } else if (qStyle === 'straight') {
+        out = out.replace(/[“”「」『』]/g, '"');
+      } else if (qStyle === 'corner') {
+        out = out.replace(/[“「]/g, '「').replace(/[”」]/g, '」');
+        out = out.replace(/"([^"\n]+)"/g, '「$1」');
+      }
+      return out;
     }
 
-    function cleanParagraphs(rawText, quoteStyle) {
-      if (!rawText) return '';
-      const cleaned = rawText
-        .replace(/\\r\\n|\\n|\\r/g, '\n')
-        .replace(/\r\n/g, '\n')
+    function cleanParagraphs(raw) {
+      if (!raw) return '';
+      let normalized = String(raw)
+        .replace(/\\r\\n/g, '\n')
+        .replace(/\\n/g, '\n')
+        .replace(/\r\n/g, '\n');
+      const paras = normalized
         .split(/\n+/)
-        .map(l => l.trim())
-        .filter(l => l.length > 0)
-        .join('\n\n');
-      return formatQuotes(cleaned, quoteStyle);
+        .map(p => p.trim())
+        .filter(p => p.length > 0 && !/^[\(\（【\[]?\s*本章完\s*[\)\）】\]]?$/.test(p));
+      return formatQuotes(paras.join('\n\n'));
     }
 
-    // ตัดแบ่งตอนภาษาจีนอย่างฉลาด (ป้องกันหัวข้อตอนซ้ำ 2 บรรทัดติดกัน)
+    // ระบบกวาดล้างขยะหน้าเว็บจีน (เมนูเว็บ, ปุ่มกด, URL, โฆษณา, คำขอตั๋วเดือน)
+    function cleanWebJunk(rawText) {
+      if (!rawText) return '';
+      const exactJunkWords = new Set([
+        '上一章', '下一章', '目录', '书架', '加入书签', '书签', '返回书页', '返回目录', '章节目录',
+        '投推荐票', '推荐票', '月票', '打赏', '收藏', '报错', '举报', '设置', '夜间', '日间',
+        '字体', '字号', '小', '中', '大', '默认', '背景', '滚屏', '首页', '排行榜', '全本', '完本',
+        '阅读记录', '手机阅读', '客户端', '登录', '注册', '本章完', '（本章完）', '(本章完)',
+        '未完待续', '（未完待续）', '(未完待续)', '求月票', '求推荐票', '求订阅', '求收藏', '求打赏'
+      ]);
+
+      const junkPatterns = [
+        /^[\(\（【\[《]?\s*(本章完|未完待续|求月票|求推荐票|求订阅|求收藏|求打赏|求追读|求一切).*$/i,
+        /^(上一章|下一章|返回目录|加入书签|投推荐票|章节目录|返回书页|手机阅读|阅读记录).*$/,
+        /^.*(https?:\/\/|www\.|\.com|\.net|\.org|\.cn|\.cc|\.xyz|\.la|\.tw).*$/i,
+        /^.*(笔趣阁|起点中文网|纵横中文网|晋江文学城|番茄小说|七猫|飞卢|顶点小说|飘天文学|八一中文网|UU看书|新笔趣阁|无弹窗|最新章节|全文免费阅读|手机版阅读|请记住本站域名).*$/,
+        /^(PS|P\.S|ps|作者有话说|作者菌|感谢.*打赏|感谢.*月票|感谢.*推荐票)[:：\s].*$/i,
+        /^[←→↑↓<>＜＞\[\]【】\(\)（）\s|｜/\\\-_=+*#·•]+$/,
+        /^(字数|更新时间|发布时间|作者|分类|状态)[:：].*$/
+      ];
+
+      const lines = rawText.replace(/\r\n/g, '\n').split('\n');
+      const cleaned = [];
+
+      for (let line of lines) {
+        let trimmed = line.trim();
+        if (!trimmed) continue;
+
+        // ลบเศษปุ่มกดหรือชื่อเว็บที่ติดอยู่ท้ายบรรทัดหรือหัวบรรทัด
+        trimmed = trimmed
+          .replace(/（本章完）|\(本章完\)|【本章完】/g, '')
+          .replace(/（未完待续）|\(未完待续\)/g, '')
+          .replace(/请记住本站域名[:：]?\s*\S+/g, '')
+          .replace(/笔趣阁\s*\S*/g, '')
+          .trim();
+
+        if (!trimmed) continue;
+        if (exactJunkWords.has(trimmed)) continue;
+        if (junkPatterns.some(rx => rx.test(trimmed))) continue;
+
+        // กรองบรรทัดสั้นๆ ที่มีแต่ตัวเลข/สัญลักษณ์ หรือไม่มีตัวอักษรจีน/ไทย/อังกฤษเลย
+        if (trimmed.length <= 15 && !/[\u4e00-\u9fff\u0e00-\u0e7fa-zA-Z]/.test(trimmed)) continue;
+
+        cleaned.push(trimmed);
+      }
+
+      return cleaned.join('\n\n');
+    }
+
+    // ตัดแบ่งตอนภาษาจีนอย่างฉลาด (ล้างขยะหน้าเว็บก่อน + ไม่หั่นหัวตอนซ้ำซ้อน)
     function splitChineseChapters(rawText, startNum = 1) {
-      const lines = rawText.replace(/\r\n/g, '\n').split('\n').map(l => l.trim()).filter(Boolean);
+      const cleanedText = cleanWebJunk(rawText);
+      const lines = cleanedText
+        .split('\n')
+        .map(l => l.trim())
+        .filter(l => l.length > 0);
+
       if (lines.length === 0) return [];
 
-      const headerRegex = /^(第[0-9零一二三四五六七八九十百千万]+[章回节卷].*|Chapter\s*\d+.*)$/i;
-      const chunks = [];
+      // จับเฉพาะบรรทัดหัวตอนที่ชัดเจน (ยาวไม่เกิน 45 ตัวอักษร)
+      const headerRegex = /^(第[0-9零一二三四五六七八九十百千万两]+[章回节卷][\s：:.-].*|第[0-9零一二三四五六七八九十百千万两]+[章回节卷]|Chapter\s*\d+.*)$/i;
+      const rawChunks = [];
       let current = null;
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
-        if (headerRegex.test(line)) {
-          // หากตอนก่อนหน้าเพิ่งสร้างและยังไม่มีเนื้อหา (แสดงว่าชื่อตอนเขียนซ้ำ 2 บรรทัด) ให้รวมเข้าด้วยกัน
+        const isHeader = line.length <= 45 && headerRegex.test(line);
+        if (isHeader) {
           if (current && current.bodyLines.length === 0) {
             current.cnTitle = line;
             continue;
           }
-          if (current) chunks.push(current);
+          if (current) rawChunks.push(current);
           current = { cnTitle: line, bodyLines: [] };
         } else {
           if (!current) {
-            current = { cnTitle: `第${startNum + chunks.length}章`, bodyLines: [] };
+            current = { cnTitle: `第${startNum + rawChunks.length}章`, bodyLines: [] };
           }
           current.bodyLines.push(line);
         }
       }
-      if (current && current.bodyLines.length > 0) chunks.push(current);
+      if (current && current.bodyLines.length > 0) rawChunks.push(current);
 
-      // กรณีไม่มีหัวตอนเลยและข้อความยาวมาก ให้แบ่งทุกๆ ~2,500 ตัวอักษร
-      if (chunks.length === 1 && chunks[0].bodyLines.join('\n').length > 3500) {
+      // กรองเศษตอนที่สั้นผิดปกติ (< 100 ตัวอักษร) ให้รวมเข้ากับตอนก่อนหน้า
+      const chunks = [];
+      for (const ch of rawChunks) {
+        const bodyStr = ch.bodyLines.join('\n\n');
+        if (chunks.length > 0 && bodyStr.length < 100) {
+          chunks[chunks.length - 1].bodyLines.push(ch.cnTitle, ...ch.bodyLines);
+        } else {
+          chunks.push(ch);
+        }
+      }
+
+      // กรณีไม่มีหัวตอนเลยและข้อความยาวมาก ให้แบ่งทุกๆ ~3,000 ตัวอักษร
+      if (chunks.length === 1 && chunks[0].bodyLines.join('\n').length > 4200) {
         const allLines = chunks[0].bodyLines;
         const autoChunks = [];
         let buf = [];
@@ -856,7 +938,7 @@
         for (const l of allLines) {
           buf.push(l);
           len += l.length;
-          if (len >= 2400) {
+          if (len >= 3000) {
             autoChunks.push({ cnTitle: `第${startNum + autoChunks.length}章`, bodyLines: buf });
             buf = [];
             len = 0;
@@ -871,7 +953,7 @@
       return chunks.map(c => ({ cnTitle: c.cnTitle, cnContent: c.bodyLines.join('\n\n') }));
     }
 
-    // เรียก Gemini API พร้อม Exponential Backoff
+    // เรียก Gemini API พร้อม Timeout 35 วินาที และแสดงสาเหตุ Error ชัดเจน
     async function callGeminiWithRetry(promptText, systemText, jsonSchema = null) {
       const apiKey = (appState.customApiKey || '').trim();
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
@@ -888,21 +970,45 @@
         };
       }
 
-      const delays = [1000, 2000, 4000, 8000];
+      const delays = [1500, 3000];
       for (let attempt = 0; attempt <= delays.length; attempt++) {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 35000);
         try {
           const res = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(payload),
+            signal: controller.signal
           });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          clearTimeout(timeoutId);
+
+          if (!res.ok) {
+            let errDetail = `HTTP ${res.status}`;
+            try {
+              const errJson = await res.json();
+              if (errJson?.error?.message) errDetail = errJson.error.message;
+            } catch (_) {}
+            if (res.status === 400 || res.status === 403) {
+              throw new Error(`API Key ไม่ถูกต้องหรือไม่มีสิทธิ์ใช้งาน (${errDetail})`);
+            }
+            if (res.status === 429) {
+              throw new Error(`โควต้า API เต็มชั่วคราว กรุณารอสักครู่แล้วกดแปลต่อ (${errDetail})`);
+            }
+            throw new Error(errDetail);
+          }
+
           const data = await res.json();
           const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (!text) throw new Error('Empty response');
+          if (!text) throw new Error('AI ไม่ได้ส่งข้อความตอบกลับมา');
           return text;
         } catch (err) {
-          if (attempt === delays.length) throw err;
+          clearTimeout(timeoutId);
+          const isAbort = err.name === 'AbortError';
+          const finalErr = isAbort ? new Error('หมดเวลาเชื่อมต่อ (เกิน 35 วินาที) กรุณาลองใหม่อีกครั้ง') : err;
+          if (attempt === delays.length || (err.message && err.message.includes('API Key ไม่ถูกต้อง'))) {
+            throw finalErr;
+          }
           await new Promise(r => setTimeout(r, delays[attempt]));
         }
       }
@@ -911,61 +1017,34 @@
     function buildSystemPrompt(extractTerms = false) {
       const proj = getProj();
       const sb = proj.styleBible || defaultStyle;
-      const termsText = proj.glossary.length > 0
-        ? proj.glossary.map(t => `- ${t.cn} = ${t.th} (${t.cat}${t.note ? ': ' + t.note : ''})`).join('\n')
-        : 'ยังไม่มีคำศัพท์ในคลัง';
+      const quoteDesc = sb.quoteStyle === 'corner'
+        ? 'ใช้เครื่องหมาย 「...」 สำหรับบทสนทนาทั้งหมด'
+        : sb.quoteStyle === 'straight'
+          ? 'ใช้เครื่องหมาย "..." สำหรับบทสนทนาทั้งหมด'
+          : 'ใช้เครื่องหมาย “...” สำหรับบทสนทนาทั้งหมด';
+      const termsList = (proj.glossary || []).map(t => `- ${t.cn} = ${t.th}${t.note ? ` (${t.note})` : ''}`).join('\n');
 
       return `คุณคือนักแปลนิยายจีนเป็นไทยระดับมืออาชีพ
-แนวเรื่อง: ${sb.genre}
-โลกทัศน์: ${sb.worldNote || '-'}
-น้ำเสียงและสรรพนาม: ${sb.toneNote}
-กฎการแปล: ${sb.rulesNote}
+แนวเรื่อง: ${sb.genre || 'นิยายแปล'}
+โลกทัศน์: ${sb.worldNote || ''}
+สรรพนามและน้ำเสียง: ${sb.toneNote || ''}
+กฎเหล็ก: ${sb.rulesNote || ''}
+เครื่องหมายคำพูด: ${quoteDesc}
+${termsList ? `\nคลังคำศัพท์ที่ต้องยึดตามอย่างเคร่งครัด:\n${termsList}` : ''}
 
-คลังคำศัพท์ที่ต้องใช้ให้ตรงกัน 100%:
-${termsText}
-
-คำสั่งสำคัญ:
-- แปลให้ครบถ้วนทุกประโยค ห้ามตัดทอนหรือสรุปความ
-- แบ่งย่อหน้าให้อ่านง่ายเป็นธรรมชาติ
-- ใช้เครื่องหมายคำพูดแบบ ${sb.quoteStyle === 'corner' ? '「...」' : sb.quoteStyle === 'straight' ? '"..."' : '“...”'}
-- ห้ามทิ้งตัวอักษรจีน (漢字) หลงเหลืออยู่ในคำแปลภาษาไทยแม้แต่ตัวเดียวเด็ดขาด
-${extractTerms ? '- สกัดชื่อตัวละคร สถานที่ สกิล หรือศัพท์เฉพาะใหม่ๆ ที่พบในตอนนี้มาด้วย' : ''}`;
+ข้อกำหนดสำคัญ:
+1. แปลเป็นภาษาไทยที่สละสลวย อ่านลื่นไหลเป็นธรรมชาติ แบ่งย่อหน้าชัดเจน
+2. ห้ามทิ้งตัวอักษรจีนปนอยู่ในคำแปลแม้แต่ตัวเดียว และตัดข้อความโฆษณาหรือเมนูเว็บทิ้งทั้งหมด
+${extractTerms ? '3. สกัดชื่อตัวละคร สถานที่ สกิล หรือศัพท์เฉพาะใหม่ๆ ที่ยังไม่ซ้ำกับคลังศัพท์ใส่ในฟิลด์ newTerms' : ''}`;
     }
 
-    // ตรวจสอบและให้ AI เก็บตกอักษรจีนที่ตกหล่นให้อัตโนมัติก่อนส่งผลลัพธ์ออก
-    async function autoFixStrayChinese(thTitle, thContent) {
-      const hasCnRegex = /[\u4e00-\u9fff]/;
-      if (!hasCnRegex.test(thTitle) && !hasCnRegex.test(thContent)) {
-        return { thTitle, thContent, fixed: false };
-      }
-
-      const fixSchema = {
-        type: 'OBJECT',
-        properties: {
-          cleanTitle: { type: 'STRING' },
-          cleanContent: { type: 'STRING' }
-        },
-        required: ['cleanTitle', 'cleanContent']
-      };
-
-      const fixPrompt = `ตรวจพบตัวอักษรภาษาจีนตกหล่นอยู่ในคำแปลภาษาไทยด้านล่าง กรุณาแปลตัวอักษรภาษาจีนที่หลงเหลืออยู่ทั้งหมดให้เป็นภาษาไทยที่สละสลวยและตรงตามคลังคำศัพท์ โดยคงเนื้อหาภาษาไทยส่วนอื่นๆ และการจัดย่อหน้าไว้เหมือนเดิมทุกประการ ห้ามเหลืออักษรจีนแม้แต่ตัวเดียว:\n\nชื่อตอน: ${thTitle}\n\nเนื้อหา:\n${thContent}`;
-      const rawFixed = await callGeminiWithRetry(fixPrompt, buildSystemPrompt(false), fixSchema);
-      const parsedFixed = JSON.parse(rawFixed);
-
-      return {
-        thTitle: (parsedFixed.cleanTitle || thTitle).trim(),
-        thContent: cleanParagraphs(parsedFixed.cleanContent || thContent),
-        fixed: true
-      };
-    }
-
-    // แปล 1 ตอนด้วย AI (พร้อมระบบตรวจจับและเก็บตกอักษรจีนอัตโนมัติ)
+    // แปล 1 ตอนด้วย AI (จบใน 1 รอบที่รวดเร็วและแม่นยำ)
     async function translateOneChapterAI(cnTitle, cnContent, extractTerms = false) {
       const schema = {
         type: 'OBJECT',
         properties: {
           thTitle: { type: 'STRING', description: 'ชื่อตอนภาษาไทย เช่น บทที่ 1 ...' },
-          thContent: { type: 'STRING', description: 'เนื้อหานิยายที่แปลเป็นภาษาไทยสมบูรณ์ แบ่งย่อหน้าชัดเจน' },
+          thContent: { type: 'STRING', description: 'เนื้อหานิยายที่แปลเป็นภาษาไทยสมบูรณ์ แบ่งย่อหน้าชัดเจน ห้ามเหลืออักษรจีน' },
           newTerms: {
             type: 'ARRAY',
             items: {
@@ -982,7 +1061,7 @@ ${extractTerms ? '- สกัดชื่อตัวละคร สถาน�
         required: ['thTitle', 'thContent']
       };
 
-      const prompt = `แปลตอนนิยายต่อไปนี้เป็นภาษาไทย (ต้องแปลให้ครบ 100% ห้ามทิ้งอักษรจีนตกหล่น):\nหัวตอน: ${cnTitle}\n\nเนื้อหา:\n${cnContent}`;
+      const prompt = `แปลตอนนิยายต่อไปนี้เป็นภาษาไทยให้ครบถ้วน 100% (ห้ามทิ้งตัวอักษรจีนตกหล่นแม้แต่ตัวเดียว):\nหัวตอน: ${cnTitle}\n\nเนื้อหา:\n${cnContent}`;
       const rawJson = await callGeminiWithRetry(prompt, buildSystemPrompt(extractTerms), schema);
       const parsed = JSON.parse(rawJson);
 
@@ -1001,19 +1080,9 @@ ${extractTerms ? '- สกัดชื่อตัวละคร สถาน�
         });
       }
 
-      let finalTitle = (parsed.thTitle || cnTitle).trim();
-      let finalContent = cleanParagraphs(parsed.thContent || '');
-
-      // สแกนตรวจจับอักษรจีนตกหล่นและให้ AI แปลเก็บตกอัตโนมัติก่อนส่งผลลัพธ์
-      try {
-        const checked = await autoFixStrayChinese(finalTitle, finalContent);
-        finalTitle = checked.thTitle;
-        finalContent = checked.thContent;
-      } catch (e) {}
-
       return {
-        thTitle: finalTitle,
-        thContent: finalContent
+        thTitle: (parsed.thTitle || cnTitle).trim(),
+        thContent: cleanParagraphs(parsed.thContent || '')
       };
     }
 
@@ -1570,14 +1639,43 @@ ${extractTerms ? '- สกัดชื่อตัวละคร สถาน�
       on('readContainer', 'onscroll', updateReadProgress);
 
       // Quick Auto-Translate Modal (วาง 1-5 ตอน แปลสร้างตอน Auto)
-      on('openQuickAutoBtn', 'onclick', () => { $('quickAutoModal').classList.remove('hidden'); $('quickAutoModal').classList.add('flex'); });
+      const updateQuickDetectPreview = () => {
+        const raw = ($('quickAutoInput')?.value || '').trim();
+        const statusEl = $('quickDetectStatus');
+        if (!statusEl) return;
+        if (!raw) {
+          statusEl.textContent = 'วางข้อความเพื่อตรวจสอบจำนวนตอนอัตโนมัติ...';
+          statusEl.className = 'text-slate-400';
+          return;
+        }
+        const chunks = splitChineseChapters(raw, getProj().chapters.length + 1);
+        const totalChars = chunks.reduce((s, c) => s + c.cnContent.length, 0);
+        statusEl.textContent = `✅ ตรวจพบเนื้อหาจริง ${chunks.length} ตอน (${totalChars.toLocaleString()} ตัวอักษร • ล้างขยะหน้าเว็บอัตโนมัติแล้ว)`;
+        statusEl.className = 'text-emerald-300 font-medium';
+      };
+
+      on('openQuickAutoBtn', 'onclick', () => {
+        $('quickAutoModal').classList.remove('hidden');
+        $('quickAutoModal').classList.add('flex');
+        updateQuickDetectPreview();
+      });
       on('closeQuickAutoBtn', 'onclick', () => { $('quickAutoModal').classList.add('hidden'); $('quickAutoModal').classList.remove('flex'); });
+      on('quickAutoInput', 'oninput', updateQuickDetectPreview);
+      on('cleanQuickInputBtn', 'onclick', () => {
+        const raw = ($('quickAutoInput')?.value || '').trim();
+        if (!raw) return showToast('ยังไม่มีข้อความให้ล้างขยะ');
+        const cleaned = cleanWebJunk(raw);
+        $('quickAutoInput').value = cleaned;
+        updateQuickDetectPreview();
+        showToast('🧹 กวาดล้างขยะหน้าเว็บและโฆษณาออกเรียบร้อย!');
+      });
+
       on('runQuickAutoBtn', 'onclick', async () => {
         const raw = ($('quickAutoInput')?.value || '').trim();
         if (!raw) return showToast('กรุณาวางต้นฉบับภาษาจีนก่อน');
         const proj = getProj();
         const chunks = splitChineseChapters(raw, proj.chapters.length + 1);
-        if (chunks.length === 0) return showToast('ไม่พบเนื้อหาที่สามารถแปลได้');
+        if (chunks.length === 0) return showToast('ไม่พบเนื้อหานิยายที่สามารถแปลได้ (มีแต่ขยะหน้าเว็บ)');
 
         const btn = $('runQuickAutoBtn');
         const oldTxt = btn.textContent;
@@ -1600,6 +1698,10 @@ ${extractTerms ? '- สกัดชื่อตัวละคร สถาน�
             renderChapterList();
             renderWorkspace();
             updateBadges();
+
+            if (i < chunks.length - 1) {
+              await new Promise(r => setTimeout(r, 1200));
+            }
           }
           $('quickAutoInput').value = '';
           $('quickAutoModal').classList.add('hidden');
@@ -1608,7 +1710,7 @@ ${extractTerms ? '- สกัดชื่อตัวละคร สถาน�
           switchTab('chapters');
           showToast(`🎉 แปลและสร้างใหม่ครบ ${chunks.length} ตอนเรียบร้อยแล้ว!`);
         } catch (err) {
-          showToast('❌ เกิดข้อผิดพลาดระหว่างแปล (ตรวจสอบ API Key หรือลองใหม่)');
+          showToast(`❌ ${err.message || 'เกิดข้อผิดพลาดระหว่างแปล กรุณาตรวจสอบ API Key'}`);
         } finally {
           btn.disabled = false;
           btn.textContent = oldTxt;
