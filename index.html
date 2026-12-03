@@ -246,8 +246,13 @@
             <button id="fontPlusBtn" class="px-2 py-1 text-xs font-bold hover:opacity-75 rounded-lg">ก+</button>
           </div>
 
-          <!-- ปุ่มแปลตอนนี้ใหม่ -->
-          <button id="retranslateChapterBtn" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-500 border border-amber-500/30 text-xs font-semibold transition-colors" title="แปลตอนนี้ใหม่อีกครั้งด้วยสมองนักแปลวรรณกรรมและคลังศัพท์ล่าสุด">
+          <!-- ปุ่มเปิด/ปิด บรรณาธิการเกลาสำนวน 2 รอบ บนแถบหลัก -->
+          <button id="quickPolishToggleBtn" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 text-xs font-semibold transition-all" title="เปิด/ปิด โหมดบรรณาธิการเกลาสำนวน 2 รอบ">
+            ✍️ เกลา 2 รอบ: เปิด
+          </button>
+
+          <!-- ปุ่มเลือกตอนแปลใหม่ -->
+          <button id="retranslateChapterBtn" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-500 border border-amber-500/30 text-xs font-semibold transition-colors" title="เลือก 1 ตอนหรือหลายตอนเพื่อแปลใหม่พร้อมกัน">
             🔄 แปลใหม่
           </button>
 
@@ -323,7 +328,6 @@
   <!-- ========================================================= -->
   <div id="autoTranslateModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-5">
     <div class="bg-slate-900 border border-slate-700/80 text-slate-100 rounded-3xl max-w-3xl w-full flex flex-col max-h-[92vh] shadow-2xl overflow-hidden">
-      <!-- หัว Modal -->
       <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
         <div>
           <h2 class="text-base sm:text-lg font-bold text-amber-400 flex items-center gap-2">
@@ -334,9 +338,7 @@
         <button id="closeAutoTranslateBtn" class="p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition-colors">✕</button>
       </div>
 
-      <!-- เนื้อหา Modal -->
       <div class="p-5 flex-1 flex flex-col min-h-0 space-y-3 overflow-y-auto">
-        <!-- แถบเลือกสไตล์สำนวนและโหมดบรรณาธิการ -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-950 p-3 rounded-2xl border border-slate-800">
           <div>
             <label class="block text-[11px] text-slate-400 mb-1">🎨 สไตล์สำนวนการแปล</label>
@@ -354,7 +356,6 @@
           </div>
         </div>
 
-        <!-- แถบสถานะตรวจจับตอนและปุ่มล้างขยะ -->
         <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950 px-4 py-2 rounded-2xl border border-slate-800">
           <span id="detectedChaptersInfo" class="text-xs font-medium text-emerald-400">
             รอวางต้นฉบับภาษาจีน...
@@ -367,11 +368,9 @@
         <textarea id="rawChineseInput" placeholder="วางข้อความภาษาจีน 1–5 ตอนพร้อมกันที่นี่ (Ctrl+V)..."
           class="w-full flex-1 min-h-[220px] p-4 rounded-2xl bg-slate-950 border border-slate-700 focus:border-amber-500 focus:outline-none text-slate-100 text-sm sm:text-base leading-relaxed resize-none"></textarea>
 
-        <!-- แถบแจ้งเตือน Error ถ้ามี -->
         <div id="translateErrorBox" class="hidden p-3.5 rounded-2xl bg-rose-950/80 border border-rose-700 text-rose-200 text-xs leading-relaxed"></div>
       </div>
 
-      <!-- ท้าย Modal -->
       <div class="px-6 py-4 border-t border-slate-800 bg-slate-900/90 flex flex-wrap items-center justify-between gap-3">
         <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
           <input id="autoExtractGlossaryCheck" type="checkbox" checked class="rounded accent-amber-500 w-4 h-4">
@@ -450,14 +449,12 @@
         <button id="closeGlossaryBtn" class="text-slate-400 hover:text-white p-1">✕</button>
       </div>
 
-      <!-- เพิ่มคำศัพท์ใหม่ -->
       <div class="p-4 bg-slate-950 border-b border-slate-800 flex flex-wrap sm:flex-nowrap gap-2">
         <input id="newTermCnInput" type="text" placeholder="คำจีน เช่น 杨博" class="flex-1 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
         <input id="newTermThInput" type="text" placeholder="คำแปลไทย เช่น หยางป๋อ" class="flex-1 px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-500" />
         <button id="addTermBtn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shrink-0">+ เพิ่ม</button>
       </div>
 
-      <!-- รายการคำศัพท์ -->
       <div class="flex-1 overflow-y-auto p-4">
         <div id="glossaryListContainer" class="space-y-2"></div>
       </div>
@@ -498,6 +495,59 @@
       <div class="p-4 border-t border-slate-800 bg-slate-950/60">
         <button id="createNewNovelBtn" class="w-full py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-sm shadow-lg transition-all">
           + สร้างนิยายเรื่องใหม่
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 6: เลือกตอนที่จะแปลใหม่พร้อมกัน (Batch Re-translate)  -->
+  <!-- ========================================================= -->
+  <div id="batchRetranslateModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700/80 text-slate-100 rounded-3xl max-w-xl w-full flex flex-col max-h-[88vh] shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-amber-400 flex items-center gap-2">
+            <span>🔄 เลือกตอนที่ต้องการแปลใหม่</span>
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">ติ๊กเลือก 1 ตอน หรือหลายตอนพร้อมกันเพื่อเกลาสำนวนใหม่ตามคลังศัพท์ล่าสุด</p>
+        </div>
+        <button id="closeBatchRetranslateBtn" class="text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-slate-800">✕</button>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-950 border-b border-slate-800 space-y-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <select id="batchStyleSelect" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-amber-300 font-medium focus:outline-none focus:border-amber-500">
+            <option value="literary">✨ วรรณกรรมสละสลวย</option>
+            <option value="punchy">⚡ กระชับ อ่านไว</option>
+            <option value="wuxia">📜 สำนวนยุทธภพ / โบราณ</option>
+          </select>
+          <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-700">
+            <input id="batchPolishCheck" type="checkbox" checked class="rounded accent-amber-500 w-4 h-4">
+            <span>✍️ บรรณาธิการเกลาสำนวน 2 รอบ</span>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <span id="batchSelectedCountText" class="text-xs font-semibold text-emerald-400">เลือกแล้ว 1 ตอน</span>
+          <div class="flex items-center gap-2">
+            <button id="selectAllRetranslateBtn" class="text-xs text-amber-400 hover:underline font-medium">เลือกทั้งหมด</button>
+            <span class="text-slate-600">|</span>
+            <button id="deselectAllRetranslateBtn" class="text-xs text-slate-400 hover:underline">ล้างที่เลือก</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="batchChapterChecklist" class="flex-1 overflow-y-auto p-4 space-y-1.5"></div>
+
+      <div id="batchErrorBox" class="hidden mx-5 mb-3 p-3 rounded-2xl bg-rose-950/80 border border-rose-700 text-rose-200 text-xs"></div>
+
+      <div class="px-6 py-4 border-t border-slate-800 bg-slate-900/90 flex items-center justify-end gap-2">
+        <button id="stopBatchRetranslateBtn" class="hidden px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs sm:text-sm transition-colors">
+          ⏹ หยุดแปล
+        </button>
+        <button id="startBatchRetranslateBtn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg transition-all">
+          🔄 เริ่มแปลใหม่ตอนที่เลือก
         </button>
       </div>
     </div>
@@ -999,6 +1049,7 @@ ${termsList ? `คลังคำศัพท์บังคับใช้:\n${
       modeEditBtn: document.getElementById('modeEditBtn'),
       fontSizeControls: document.getElementById('fontSizeControls'),
       fontSizeLabel: document.getElementById('fontSizeLabel'),
+      quickPolishToggleBtn: document.getElementById('quickPolishToggleBtn'),
       retranslateChapterBtn: document.getElementById('retranslateChapterBtn'),
 
       readViewContainer: document.getElementById('readViewContainer'),
@@ -1037,6 +1088,15 @@ ${termsList ? `คลังคำศัพท์บังคับใช้:\n${
 
       novelSwitcherModal: document.getElementById('novelSwitcherModal'),
       novelProjectsList: document.getElementById('novelProjectsList'),
+
+      batchRetranslateModal: document.getElementById('batchRetranslateModal'),
+      batchStyleSelect: document.getElementById('batchStyleSelect'),
+      batchPolishCheck: document.getElementById('batchPolishCheck'),
+      batchSelectedCountText: document.getElementById('batchSelectedCountText'),
+      batchChapterChecklist: document.getElementById('batchChapterChecklist'),
+      batchErrorBox: document.getElementById('batchErrorBox'),
+      startBatchRetranslateBtn: document.getElementById('startBatchRetranslateBtn'),
+      stopBatchRetranslateBtn: document.getElementById('stopBatchRetranslateBtn'),
 
       sidebar: document.getElementById('sidebar'),
       sidebarBackdrop: document.getElementById('sidebarBackdrop'),
@@ -1079,6 +1139,15 @@ ${termsList ? `คลังคำศัพท์บังคับใช้:\n${
     function renderHeaderStatus() {
       els.novelTitleInput.value = appState.novelTitle || 'MyNovel Studio';
       els.glossaryCountBadge.textContent = (appState.glossary || []).length;
+      if (els.quickPolishToggleBtn) {
+        if (appState.editorialPolish !== false) {
+          els.quickPolishToggleBtn.textContent = '✍️ เกลา 2 รอบ: เปิด';
+          els.quickPolishToggleBtn.className = 'px-2.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 text-xs font-semibold transition-all';
+        } else {
+          els.quickPolishToggleBtn.textContent = '✍️ เกลา 2 รอบ: ปิด';
+          els.quickPolishToggleBtn.className = 'px-2.5 py-1.5 rounded-xl elevated-bg muted-text border text-xs font-medium transition-all opacity-75';
+        }
+      }
       if (appState.detectedGenre) {
         els.genreBadge.textContent = `แนวเรื่อง: ${appState.detectedGenre} • โมเดล: ${appState.selectedModel}`;
       } else {
@@ -1252,83 +1321,9 @@ ${termsList ? `คลังคำศัพท์บังคับใช้:\n${
     document.getElementById('themeSepiaBtn').addEventListener('click', () => setReaderTheme('sepia'));
     document.getElementById('themeLightBtn').addEventListener('click', () => setReaderTheme('light'));
 
-    // ระบบสลับหลายเรื่อง (Multi-Novel Switcher)
-    function renderNovelProjectsList() {
-      const novelsArr = Object.values(projectsStore.novels || {});
-      els.novelProjectsList.innerHTML = novelsArr.map(nov => {
-        const isCurrent = nov.id === projectsStore.activeNovelId;
-        const chapCount = (nov.chapters || []).length;
-        const termCount = (nov.glossary || []).length;
-        return `
-          <div class="p-3.5 rounded-2xl border transition-all flex items-center justify-between gap-2 ${
-            isCurrent
-              ? 'bg-amber-500/15 border-amber-500/50 text-amber-300'
-              : 'bg-slate-950 border-slate-800 hover:border-slate-600 text-slate-200 cursor-pointer'
-          }" onclick="selectNovelFromModal('${nov.id}')">
-            <div class="min-w-0 flex-1">
-              <div class="font-bold text-sm truncate flex items-center gap-2">
-                <span>${isCurrent ? '📖' : '📘'}</span>
-                <span class="truncate">${escapeHtml(nov.novelTitle || 'ไม่มีชื่อเรื่อง')}</span>
-              </div>
-              <div class="text-[11px] text-slate-400 mt-1">
-                ${chapCount} ตอน • คลังศัพท์ ${termCount} คำ ${nov.detectedGenre ? `• ${escapeHtml(nov.detectedGenre)}` : ''}
-              </div>
-            </div>
-            ${!isCurrent ? `<button onclick="event.stopPropagation(); deleteNovelProject('${nov.id}')" class="text-xs text-rose-400 hover:text-rose-300 px-2 py-1 rounded-lg hover:bg-rose-500/10">ลบ</button>` : `<span class="text-[11px] bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-full font-semibold shrink-0">กำลังอ่าน</span>`}
-          </div>
-        `;
-      }).join('');
-    }
-
-    window.selectNovelFromModal = function(novelId) {
-      switchNovelProject(novelId);
-      els.novelSwitcherModal.classList.add('hidden');
-      els.novelSwitcherModal.classList.remove('flex');
-      showToast(`สลับไปยังเรื่อง "${appState.novelTitle}"`, '📚');
-    };
-
-    window.deleteNovelProject = function(novelId) {
-      if (novelId === projectsStore.activeNovelId) return;
-      delete projectsStore.novels[novelId];
-      saveAppState();
-      renderNovelProjectsList();
-      showToast('ลบเรื่องออกจากชั้นหนังสือแล้ว', '🗑️');
-    };
-
-    document.getElementById('openNovelSwitcherBtn').addEventListener('click', () => {
-      renderNovelProjectsList();
-      els.novelSwitcherModal.classList.remove('hidden');
-      els.novelSwitcherModal.classList.add('flex');
-    });
-    document.getElementById('closeNovelSwitcherBtn').addEventListener('click', () => {
-      els.novelSwitcherModal.classList.add('hidden');
-      els.novelSwitcherModal.classList.remove('flex');
-    });
-    document.getElementById('createNewNovelBtn').addEventListener('click', () => {
-      saveAppState();
-      const newId = 'novel-' + Date.now();
-      const count = Object.keys(projectsStore.novels).length + 1;
-      projectsStore.novels[newId] = {
-        id: newId,
-        novelTitle: `นิยายเรื่องที่ ${count} (คลิกตั้งชื่อ)`,
-        detectedGenre: '',
-        autoStyleRules: '',
-        currentChapterId: null,
-        scrollPositions: {},
-        chapters: [],
-        glossary: [],
-        updatedAt: Date.now()
-      };
-      switchNovelProject(newId);
-      els.novelSwitcherModal.classList.add('hidden');
-      els.novelSwitcherModal.classList.remove('flex');
-      showToast('สร้างนิยายเรื่องใหม่เรียบร้อยแล้ว!', '✨');
-    });
-
-    // เปิด/ปิด และพับเก็บ Sidebar (รองรับทั้งบนคอมและมือถือ)
+    // พับเก็บ / กางแถบสารบัญ (ทั้งบนคอมพิวเตอร์และมือถือ)
     function toggleSidebarPanel() {
-      const isMobile = window.innerWidth < 768;
-      if (isMobile) {
+      if (window.innerWidth < 768) {
         const isClosed = els.sidebar.classList.contains('-translate-x-full');
         if (isClosed) {
           els.sidebar.classList.remove('-translate-x-full');
@@ -1338,12 +1333,7 @@ ${termsList ? `คลังคำศัพท์บังคับใช้:\n${
           els.sidebarBackdrop.classList.add('hidden');
         }
       } else {
-        const isCollapsed = els.sidebar.classList.contains('md:hidden');
-        if (isCollapsed) {
-          els.sidebar.classList.remove('md:hidden');
-        } else {
-          els.sidebar.classList.add('md:hidden');
-        }
+        els.sidebar.classList.toggle('md:hidden');
       }
     }
 
@@ -1354,10 +1344,9 @@ ${termsList ? `คลังคำศัพท์บังคับใช้:\n${
       els.sidebarBackdrop.classList.add('hidden');
     });
 
-    // ค้นหาตอน
+    // ค้นหาตอนและเพิ่มตอนเปล่า
     els.searchChapterInput.addEventListener('input', renderChapterList);
 
-    // เพิ่มตอนเปล่า
     document.getElementById('addEmptyChapterBtn').addEventListener('click', () => {
       const nextNum = appState.chapters.length + 1;
       const newChap = {
@@ -1388,12 +1377,92 @@ ${termsList ? `คลังคำศัพท์บังคับใช้:\n${
       renderWorkspace();
     });
 
-    // ปุ่มแปลตอนนี้ใหม่ (Re-translate Current Chapter)
-    els.retranslateChapterBtn.addEventListener('click', async () => {
-      const chap = getCurrentChapter();
-      if (!chap) return;
-      if (!chap.rawChinese || !chap.rawChinese.trim()) {
-        showToast('ตอนนี้ไม่มีต้นฉบับภาษาจีนเก็บไว้สำหรับแปลใหม่', '⚠️');
+    // กดเปิด/ปิด บรรณาธิการเกลาสำนวน 2 รอบ จากแถบด้านบนทันที
+    els.quickPolishToggleBtn.addEventListener('click', () => {
+      appState.editorialPolish = appState.editorialPolish === false ? true : false;
+      saveAppState();
+      renderHeaderStatus();
+      showToast(
+        appState.editorialPolish ? 'เปิดโหมดบรรณาธิการเกลาสำนวน 2 รอบแล้ว' : 'ปิดโหมดเกลาสำนวน 2 รอบ (แปลรอบเดียวไวขึ้น)',
+        '✍️'
+      );
+    });
+
+    document.getElementById('closeNovelSwitcherBtn').addEventListener('click', () => {
+      els.novelSwitcherModal.classList.add('hidden');
+      els.novelSwitcherModal.classList.remove('flex');
+    });
+
+    document.getElementById('createNewNovelBtn').addEventListener('click', () => {
+      const count = Object.keys(projectsStore.novels).length + 1;
+      const newId = 'novel-' + Date.now();
+      projectsStore.novels[newId] = {
+        id: newId,
+        novelTitle: `นิยายเรื่องใหม่ #${count}`,
+        detectedGenre: '',
+        autoStyleRules: '',
+        currentChapterId: null,
+        scrollPositions: {},
+        chapters: [],
+        glossary: [],
+        updatedAt: Date.now()
+      };
+      switchNovelProject(newId);
+      els.novelSwitcherModal.classList.add('hidden');
+      els.novelSwitcherModal.classList.remove('flex');
+      showToast('สร้างนิยายเรื่องใหม่เรียบร้อยแล้ว!', '✨');
+    });
+
+    // ปุ่มแปลตอนนี้ใหม่ -> เปิดหน้าต่างเลือกตอนแปลใหม่พร้อมกัน (Batch Re-translate)
+    let selectedRetranslateIds = new Set();
+
+    function updateBatchSelectedCounter() {
+      els.batchSelectedCountText.textContent = `เลือกแล้ว ${selectedRetranslateIds.size} ตอน`;
+    }
+
+    function renderBatchChapterChecklist() {
+      if (appState.chapters.length === 0) {
+        els.batchChapterChecklist.innerHTML = `<p class="text-center py-8 text-xs text-slate-500">ยังไม่มีตอนนิยายในเรื่องนี้</p>`;
+        return;
+      }
+      els.batchChapterChecklist.innerHTML = appState.chapters.map((chap, idx) => {
+        const hasSource = Boolean(chap.rawChinese && chap.rawChinese.trim());
+        const isChecked = selectedRetranslateIds.has(chap.id);
+        return `
+          <label class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl border transition-all ${
+            hasSource
+              ? (isChecked ? 'bg-amber-500/15 border-amber-500/40 cursor-pointer' : 'bg-slate-950 border-slate-800 hover:border-slate-700 cursor-pointer')
+              : 'bg-slate-950/40 border-slate-800/50 opacity-50 cursor-not-allowed'
+          }">
+            <div class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" data-chap-id="${chap.id}" ${isChecked && hasSource ? 'checked' : ''} ${!hasSource ? 'disabled' : ''}
+                class="batch-chap-checkbox rounded accent-amber-500 w-4 h-4 shrink-0" />
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-semibold text-slate-100 truncate">
+                  <span class="text-amber-400 mr-1">#${idx + 1}</span> ${escapeHtml(chap.title || 'ไม่มีชื่อตอน')}
+                </div>
+                ${!hasSource ? '<div class="text-[11px] text-rose-400">ไม่มีต้นฉบับจีนเก็บไว้</div>' : ''}
+              </div>
+            </div>
+            ${chap.id === appState.currentChapterId ? '<span class="text-[10px] bg-slate-800 text-amber-300 px-2 py-0.5 rounded-full shrink-0">ตอนปัจจุบัน</span>' : ''}
+          </label>
+        `;
+      }).join('');
+
+      els.batchChapterChecklist.querySelectorAll('.batch-chap-checkbox').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const id = e.target.getAttribute('data-chap-id');
+          if (e.target.checked) selectedRetranslateIds.add(id);
+          else selectedRetranslateIds.delete(id);
+          updateBatchSelectedCounter();
+        });
+      });
+      updateBatchSelectedCounter();
+    }
+
+    els.retranslateChapterBtn.addEventListener('click', () => {
+      if (appState.chapters.length === 0) {
+        showToast('ยังไม่มีตอนนิยายสำหรับแปลใหม่', '⚠️');
         return;
       }
       if (!appState.customApiKey || !appState.customApiKey.trim()) {
@@ -1403,37 +1472,113 @@ ${termsList ? `คลังคำศัพท์บังคับใช้:\n${
         return;
       }
 
-      const origText = els.retranslateChapterBtn.innerHTML;
-      els.retranslateChapterBtn.disabled = true;
-      els.retranslateChapterBtn.innerHTML = '⏳ กำลังเกลา...';
+      selectedRetranslateIds = new Set();
+      const cur = getCurrentChapter();
+      if (cur && cur.rawChinese && cur.rawChinese.trim()) {
+        selectedRetranslateIds.add(cur.id);
+      }
+
+      els.batchStyleSelect.value = appState.translationStyle || 'literary';
+      els.batchPolishCheck.checked = appState.editorialPolish !== false;
+      els.batchErrorBox.classList.add('hidden');
+      renderBatchChapterChecklist();
+
+      els.batchRetranslateModal.classList.remove('hidden');
+      els.batchRetranslateModal.classList.add('flex');
+    });
+
+    document.getElementById('closeBatchRetranslateBtn').addEventListener('click', () => {
+      if (isTranslating) return;
+      els.batchRetranslateModal.classList.add('hidden');
+      els.batchRetranslateModal.classList.remove('flex');
+    });
+
+    document.getElementById('selectAllRetranslateBtn').addEventListener('click', () => {
+      appState.chapters.forEach(c => {
+        if (c.rawChinese && c.rawChinese.trim()) selectedRetranslateIds.add(c.id);
+      });
+      renderBatchChapterChecklist();
+    });
+
+    document.getElementById('deselectAllRetranslateBtn').addEventListener('click', () => {
+      selectedRetranslateIds.clear();
+      renderBatchChapterChecklist();
+    });
+
+    els.stopBatchRetranslateBtn.addEventListener('click', () => {
+      shouldStopTranslation = true;
+      els.stopBatchRetranslateBtn.textContent = 'กำลังหยุด...';
+    });
+
+    els.startBatchRetranslateBtn.addEventListener('click', async () => {
+      const targetChapters = appState.chapters.filter(c => selectedRetranslateIds.has(c.id) && c.rawChinese && c.rawChinese.trim());
+      if (targetChapters.length === 0) {
+        showToast('กรุณาติ๊กเลือกอย่างน้อย 1 ตอนที่มีต้นฉบับจีน', '⚠️');
+        return;
+      }
+
+      appState.translationStyle = els.batchStyleSelect.value;
+      appState.editorialPolish = els.batchPolishCheck.checked;
+      saveAppState();
+
+      isTranslating = true;
+      shouldStopTranslation = false;
+      els.batchErrorBox.classList.add('hidden');
+      els.startBatchRetranslateBtn.disabled = true;
+      els.stopBatchRetranslateBtn.classList.remove('hidden');
+      els.stopBatchRetranslateBtn.textContent = '⏹ หยุดแปล';
+
+      let doneCount = 0;
 
       try {
-        const idx = appState.chapters.findIndex(c => c.id === chap.id);
-        const prevChap = idx > 0 ? appState.chapters[idx - 1] : null;
-        const prevText = prevChap && prevChap.content ? prevChap.content.slice(-1000) : '';
+        for (let i = 0; i < targetChapters.length; i++) {
+          if (shouldStopTranslation) break;
 
-        const result = await autoTranslateChapter(chap.title, chap.rawChinese, prevText, (stage) => {
-          els.retranslateChapterBtn.innerHTML = `⏳ ${stage}`;
-        });
-        chap.title = result.translatedTitle || chap.title;
-        chap.content = (result.translatedParagraphs || []).join('\n\n');
+          const chap = targetChapters[i];
+          const chapIdx = appState.chapters.findIndex(c => c.id === chap.id);
+          const prevChap = chapIdx > 0 ? appState.chapters[chapIdx - 1] : null;
+          const prevText = prevChap && prevChap.content ? prevChap.content.slice(-1000) : '';
 
-        if (Array.isArray(result.newTerms)) {
-          for (const term of result.newTerms) {
-            if (term.cn && term.th && !appState.glossary.some(g => g.cn === term.cn)) {
-              appState.glossary.push({ cn: term.cn.trim(), th: term.th.trim() });
+          els.startBatchRetranslateBtn.innerHTML = `<span>⏳ ตอนที่ ${i + 1}/${targetChapters.length}: กำลังแปล...</span>`;
+
+          const result = await autoTranslateChapter(chap.title, chap.rawChinese, prevText, (stage) => {
+            els.startBatchRetranslateBtn.innerHTML = `<span>⏳ ตอนที่ ${i + 1}/${targetChapters.length}: ${stage}</span>`;
+          });
+
+          chap.title = result.translatedTitle || chap.title;
+          chap.content = (result.translatedParagraphs || []).join('\n\n');
+
+          if (Array.isArray(result.newTerms)) {
+            for (const term of result.newTerms) {
+              if (term.cn && term.th && !appState.glossary.some(g => g.cn === term.cn)) {
+                appState.glossary.push({ cn: term.cn.trim(), th: term.th.trim() });
+              }
             }
+          }
+
+          doneCount++;
+          appState.currentChapterId = chap.id;
+          saveAppState();
+          renderAll();
+
+          if (i < targetChapters.length - 1 && !shouldStopTranslation) {
+            await new Promise(r => setTimeout(r, 1500));
           }
         }
 
-        saveAppState();
-        renderAll();
-        showToast('เกลาสำนวนแปลตอนนี้ใหม่เรียบร้อยแล้ว!', '✨');
+        if (doneCount > 0) {
+          els.batchRetranslateModal.classList.add('hidden');
+          els.batchRetranslateModal.classList.remove('flex');
+          showToast(`แปลใหม่สำเร็จ ${doneCount} ตอนเรียบร้อยแล้ว!`, '✨');
+        }
       } catch (err) {
-        showToast(`แปลใหม่ไม่สำเร็จ: ${err.message}`, '❌');
+        els.batchErrorBox.textContent = `❌ เกิดข้อผิดพลาด: ${err.message}`;
+        els.batchErrorBox.classList.remove('hidden');
       } finally {
-        els.retranslateChapterBtn.disabled = false;
-        els.retranslateChapterBtn.innerHTML = origText;
+        isTranslating = false;
+        els.startBatchRetranslateBtn.disabled = false;
+        els.startBatchRetranslateBtn.innerHTML = `<span>🔄 เริ่มแปลใหม่ตอนที่เลือก</span>`;
+        els.stopBatchRetranslateBtn.classList.add('hidden');
       }
     });
 
