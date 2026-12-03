@@ -429,6 +429,10 @@
       if (!rawText) return '';
       const junkPatterns = [
         /^.*(上一章|下一章|返回目录|加入书签|投推荐票|求月票|求推荐票|求订阅|求收藏|本章完|（本章完）|\(本章完\)|本章未完|点击下一页|请记住本站|笔趣阁|起点中文网|纵横中文网|晋江文学城|顶点小说|飘天文学|手机阅读|最新章节|无弹窗|广告|PS：|ps：|作者有话说).*$/i,
+        /^\d{4}[-/]\d{1,2}[-/]\d{1,2}.*$/,
+        /^作者[：:].*$/,
+        /^字数[：:].*$/,
+        /^更新时间[：:].*$/,
         /^https?:\/\/.*$/i,
         /^www\..*$/i,
         /^[a-zA-Z0-9-]+\.(com|net|org|cn|cc|xyz|la|io).*$/i,
@@ -439,7 +443,7 @@
       const cleanedLines = [];
 
       for (let line of lines) {
-        let trimmed = line.trim();
+        let trimmed = line.replace(/^[\s\u3000]+|[\s\u3000]+$/g, '');
         if (!trimmed) continue;
 
         // ตัดข้อความ (本章完) ที่ต่อท้ายย่อหน้า
@@ -474,12 +478,15 @@
 
       for (const line of lines) {
         if (chapterHeaderRegex.test(line) && line.length <= 45) {
-          if (currentLines.length > 0) {
-            rawChapters.push({
-              title: currentTitle || `ตอนที่ ${appState.chapters.length + rawChapters.length + 1}`,
-              content: currentLines.join('\n')
-            });
+          // ถ้าเป็นหัวตอนซ้ำกับหัวตอนปัจจุบัน หรือตอนปัจจุบันยังไม่มีเนื้อหาเลย ให้ข้าม/อัปเดตชื่อตอนแทนการขึ้นตอนใหม่
+          if (currentLines.length === 0) {
+            currentTitle = line;
+            continue;
           }
+          rawChapters.push({
+            title: currentTitle || `ตอนที่ ${appState.chapters.length + rawChapters.length + 1}`,
+            content: currentLines.join('\n')
+          });
           currentTitle = line;
           currentLines = [];
         } else {
