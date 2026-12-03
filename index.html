@@ -1005,25 +1005,25 @@ ${termsList ? `คลังคำศัพท์บังคับใช้:\n${
         }
       }
 
-      // ระบบตรวจจับและซ่อมแซมอัตโนมัติ (Auto-Heal) หากพบอักษรจีน/อาหรับ/ญี่ปุ่นหลุดปนในคำแปล
-      const foreignRegex = /[\u4e00-\u9fff\u3400-\u4dbf\u0600-\u06ff\u0750-\u077f\u3040-\u30ff\uac00-\ud7af]/;
-      if (parsed.translatedTitle && foreignRegex.test(parsed.translatedTitle)) {
+      // ระบบตรวจจับและซ่อมแซมอัตโนมัติ (Auto-Heal) แบบ Strict Whitelist: อนุญาตเฉพาะอักษรไทย อังกฤษ ตัวเลข และเครื่องหมายวรรคตอนเท่านั้น
+      const nonThaiWhitelistRegex = /[^\u0E00-\u0E7Fa-zA-Z0-9\s.,!?'"“”‘’()\[\]{}\-–—…:;\/\\@#$%^&*+=_~<>|•·\n\r]/;
+      if (parsed.translatedTitle && nonThaiWhitelistRegex.test(parsed.translatedTitle)) {
         const fixTitle = await callGeminiAPI(
-          `จงแปลหัวข้อนี้เป็นภาษาไทยล้วน ห้ามมีตัวอักษรจีนหรือภาษาอื่นปนเด็ดขาด: ${parsed.translatedTitle}`,
+          `จงแปลหัวข้อนี้เป็นภาษาไทยล้วน ห้ามมีตัวอักษรจีน อาหรับ หรืออักษรแปลกปลอมปนเด็ดขาด: ${parsed.translatedTitle}`,
           'คุณคือนักแปลไทย ตอบเฉพาะหัวข้อภาษาไทยล้วนเท่านั้น'
         );
-        parsed.translatedTitle = fixTitle.replace(foreignRegex, '').trim();
+        parsed.translatedTitle = fixTitle.replace(new RegExp(nonThaiWhitelistRegex, 'g'), '').trim();
       }
 
       if (Array.isArray(parsed.translatedParagraphs)) {
         for (let i = 0; i < parsed.translatedParagraphs.length; i++) {
           let p = parsed.translatedParagraphs[i] || '';
-          if (foreignRegex.test(p)) {
+          if (nonThaiWhitelistRegex.test(p)) {
             const fixedP = await callGeminiAPI(
-              `ย่อหน้านี้มีอักษรภาษาอื่นหลุดปนอยู่ จงเรียบเรียงเป็นภาษาไทยล้วน 100% ที่สละสลวยและรักษาความหมายเดิม ห้ามมีอักษรจีน อาหรับ หรือภาษาอื่นปนเด็ดขาด:\n${p}`,
+              `ย่อหน้านี้มีอักษรภาษาอื่นหลุดปนอยู่กลางคำ จงเรียบเรียงเป็นภาษาไทยล้วน 100% ที่สะกดถูกต้องและสละสลวย ห้ามมีอักษรจีน อาหรับ หรืออักษรแปลกปลอมปนเด็ดขาด:\n${p}`,
               'คุณคือบรรณาธิการภาษาไทย ตอบเฉพาะข้อความภาษาไทยที่แก้ไขแล้วเท่านั้น'
             );
-            parsed.translatedParagraphs[i] = fixedP.replace(foreignRegex, '').trim();
+            parsed.translatedParagraphs[i] = fixedP.replace(new RegExp(nonThaiWhitelistRegex, 'g'), '').trim();
           }
         }
       }
@@ -1386,6 +1386,58 @@ ${termsList ? `คลังคำศัพท์บังคับใช้:\n${
         appState.editorialPolish ? 'เปิดโหมดบรรณาธิการเกลาสำนวน 2 รอบแล้ว' : 'ปิดโหมดเกลาสำนวน 2 รอบ (แปลรอบเดียวไวขึ้น)',
         '✍️'
       );
+    });
+
+    // ระบบสลับนิยายหลายเรื่อง (Multi-Novel Switcher)
+    function renderNovelProjectsList() {
+      const list = Object.values(projectsStore.novels || {});
+      els.novelProjectsList.innerHTML = list.map(proj => {
+        const isCurrent = proj.id === projectsStore.activeNovelId;
+        const chapCount = (proj.chapters || []).length;
+        return `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-2xl border transition-all ${
+            isCurrent
+              ? 'bg-amber-500/15 border-amber-500/40'
+              : 'bg-slate-950 border-slate-800 hover:border-slate-700'
+          }">
+            <button onclick="selectNovelFromModal('${proj.id}')" class="flex-1 text-left min-w-0">
+              <div class="text-sm font-bold ${isCurrent ? 'text-amber-400' : 'text-slate-100'} truncate">
+                ${escapeHtml(proj.novelTitle || 'ไม่มีชื่อเรื่อง')}
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5">
+                ${chapCount} ตอน ${proj.detectedGenre ? `• ${escapeHtml(proj.detectedGenre)}` : ''}
+              </div>
+            </button>
+            ${list.length > 1 && !isCurrent ? `
+              <button onclick="deleteNovelProject('${proj.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-medium shrink-0">
+                ลบ
+              </button>
+            ` : (isCurrent ? '<span class="text-[11px] bg-amber-500 text-slate-950 font-bold px-2 py-0.5 rounded-full shrink-0">กำลังอ่าน</span>' : '')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.selectNovelFromModal = function(novelId) {
+      switchNovelProject(novelId);
+      els.novelSwitcherModal.classList.add('hidden');
+      els.novelSwitcherModal.classList.remove('flex');
+      showToast(`สลับไปยัง "${appState.novelTitle}" แล้ว`, '📚');
+    };
+
+    window.deleteNovelProject = function(novelId) {
+      if (Object.keys(projectsStore.novels).length <= 1) return;
+      delete projectsStore.novels[novelId];
+      saveAppState();
+      renderNovelProjectsList();
+      showToast('ลบเรื่องนิยายแล้ว', '🗑️');
+    };
+
+    document.getElementById('openNovelSwitcherBtn').addEventListener('click', () => {
+      saveAppState();
+      renderNovelProjectsList();
+      els.novelSwitcherModal.classList.remove('hidden');
+      els.novelSwitcherModal.classList.add('flex');
     });
 
     document.getElementById('closeNovelSwitcherBtn').addEventListener('click', () => {
