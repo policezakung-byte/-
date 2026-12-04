@@ -772,8 +772,11 @@
     }
 
     function splitChineseChapters(rawText) {
-      const cleaned = cleanChineseWebJunk(rawText);
+      let cleaned = cleanChineseWebJunk(rawText);
       if (!cleaned) return [];
+
+      // แยกหัวตอนที่ติดอยู่ท้ายบรรทัดก่อนหน้า (เช่น จากเว็บ Qidian ที่มีเลขคอมเมนต์คั่น: “开火！”6第2章 全力开火8)
+      cleaned = cleaned.replace(/([”"’'。！？…\)\）0-9])\s*(第[0-9一二三四五六七八九十百千万零两]+章)/g, '$1\n$2');
 
       const lines = cleaned.split('\n');
       const chapterHeaderRegex = /^(第[0-9一二三四五六七八九十百千万零两]+章[^\n]*|第\d+节[^\n]*|Chapter\s*\d+[^\n]*|\d+[\.、]\s*[^\n]{1,35})$/i;
