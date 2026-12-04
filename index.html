@@ -891,261 +891,144 @@ ${glossaryLines}
 【กฎเหล็กในการแปล】
 1. **ห้ามมีตัวอักษรภาษาจีน (汉字) หลงเหลืออยู่ในผลลัพธ์ภาษาไทยแม้แต่ตัวเดียว** (ทั้งในชื่อตอน เนื้อหา และคำอธิบายในคลังศัพท์)
 2. **จัดรูปแบบชื่อตอนให้สวยงาม:** ให้ขึ้นต้นชื่อตอนด้วย "บทที่ X ชื่อตอนภาษาไทย" (เช่น บทที่ 1 ยุทธวิธีฝูงหมาป่านั้นผิด!) และห้ามมีตัวอักษรจีนปนในชื่อตอน
-3. **ย่อหน้าและจังหวะการอ่าน:** รักษาการแบ่งย่อหน้าให้ตรงตามต้นฉบับ เว้นบรรทัดให้อ่านสบายตา
+3. **ย่อหน้าตรงกัน 1 ต่อ 1 (ห้ามรวบหรือแยกย่อหน้าเด็ดขาด):** ต้นฉบับมีกี่บรรทัด/กี่ย่อหน้า ให้แปลออกมาให้มีจำนวนย่อหน้าเท่ากันเป๊ะ (คั่นด้วย \\n\\n) เพื่อใช้เทียบประโยคต่อประโยคในโหมด 2 ภาษา
 4. **บทสนทนาสมจริง:** ปรับน้ำเสียงและคำลงท้ายของตัวละครให้เข้ากับบุคลิกและสถานการณ์ (เช่น ความตึงเครียด ความขบขัน ความเคารพ)
-5. **ทับศัพท์ชื่อเฉพาะอย่างเป็นธรรมชาติ:** ชื่อคน ชื่อสถานที่ หรือชื่อรุ่นอาวุธ/เทคโนโลยี ให้ถอดเสียงอ่านภาษาไทยที่ไพเราะและเข้าใจง่าย (เช่น 苏定平 -> ซูติ้งผิง, 哈工大 -> มหาวิทยาลัยเทคโนโลยีฮาร์บิน)
+5. **ถอดเสียงชื่อตัวละครตามพินอินมาตรฐานทุกตัวอักษร (ห้ามเดาหรือเปลี่ยนพยางค์เองเด็ดขาด):** เช่น 苏辰 = ซูเฉิน (ห้ามแปลเป็นเฉินหยาง), 沈琳琳 = เสิ่นหลินหลิน, 江城 = เมืองเจียงเฉิง
 6. **ห้ามตัดทอนหรือสรุปความ:** ต้องแปลให้ครบถ้วนทุกประโยคทุกย่อหน้า
-${polishInstruction}
-${extractGlossary ? '8. สกัดชื่อตัวละคร สถานที่ หรือศัพท์เฉพาะสำคัญใหม่ๆ ที่ปรากฏในตอนนี้ (สูงสุด 8 คำ) ใส่ใน array newTerms (ต้องไม่มีตัวอักษรจีนปนในช่อง th)' : '8. ให้ตั้งค่า newTerms เป็น []'}
+7. **แปลงสำนวนและศัพท์เว็บจีนเป็นภาษาไทยระดับสำนักพิมพ์:** หลีกเลี่ยงการแปลตรงตัวตามโครงสร้างประโยคจีน (Translationese) ให้เลือกใช้คำไทยที่สละสลวยและเห็นภาพชัดเจนตามบริบท เช่น 词条 = แถบสถานะ/คุณสมบัติพิเศษ, 小额贷 = แอปสินเชื่อเงินด่วน, 爬山虎 = เถาตีนตุ๊กแก, 搬家快拉拉 = แอปเรียกรถขนของด่วน และใช้คำเชื่อม/คำอุทานที่เป็นธรรมชาติของคนไทย
+${polishInstruction ? polishInstruction.replace('7.', '8.') : ''}
 
-จงตอบกลับเป็น JSON ตามรูปแบบนี้เท่านั้น:
+【ข้อมูลต้นฉบับ】
+ชื่อตอนจีน: ${chineseTitle}
+เนื้อหาจีน:
+${chineseContent}
+
+【รูปแบบคำตอบ JSON เท่านั้น】
+ตอบกลับเป็น JSON Object ที่มีโครงสร้างดังนี้เท่านั้น (ห้ามมีข้อความอื่นนอกเหนือจาก JSON):
 {
-  "detectedGenre": "ระบุแนวเรื่องสั้นๆ เช่น ไซไฟ-การทหาร / แฟนตาซี / กำลังภายใน",
-  "styleNote": "สรุปโทนภาษาที่เหมาะสมกับเรื่องนี้สั้นๆ 1 ประโยค",
-  "translatedTitle": "ชื่อตอนภาษาไทยที่ขึ้นต้นด้วย บทที่ X ...",
-  "translatedContent": "เนื้อหานิยายภาษาไทยทั้งหมด คั่นย่อหน้าด้วย \\n\\n",
-  "newTerms": [
-    { "cn": "คำจีนต้นฉบับ", "th": "คำแปลไทยเท่านั้น (ห้ามมีจีนปน)" }
-  ]
-}
+  "detectedGenre": "ระบุแนวเรื่องสั้นๆ เป็นภาษาไทย เช่น ไซไฟวันสิ้นโลก / กำลังภายใน / ระบบเอาชีวิตรอด",
+  "styleRules": "สรุปโทนภาษาสั้นๆ 1 ประโยค",
+  "translatedTitle": "ชื่อตอนภาษาไทยที่ขึ้นต้นด้วย บทที่ ... (ไม่มีอักษรจีนปน)",
+  "translatedContent": "เนื้อหาแปลภาษาไทยฉบับสมบูรณ์ แบ่งย่อหน้าตรงกับต้นฉบับเป๊ะ 1:1 (คั่นด้วย \\n\\n)",
+  "extractedTerms": ${extractGlossary ? '[{"cn": "คำจีน", "th": "คำแปลไทย", "note": "คำอธิบายสั้นๆ ภาษาไทย"}]' : '[]'}
+}`;
 
---- ชื่อตอนต้นฉบับ ---
-${chineseTitle}
+      const payload = {
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.35,
+          responseMimeType: 'application/json',
+          thinkingConfig: { thinkingBudget: 0 }
+        }
+      };
 
---- เนื้อหาต้นฉบับ ---
-${chineseContent}`;
+      const modelsToTry = activeModel === 'gemini-3-flash-preview'
+        ? ['gemini-3-flash-preview', 'gemini-3.5-flash-lite']
+        : [activeModel, 'gemini-3-flash-preview'];
 
-      if (onStatusUpdate) {
-        onStatusUpdate(useEditorialPolish ? 'กำลังแปลและเกลาสำนวนบรรณาธิการ...' : 'กำลังแปลเนื้อหาเป็นภาษาไทย...');
-      }
+      let lastError = null;
 
-      const executeFetch = async (modelToUse) => {
+      for (const modelName of modelsToTry) {
+        if (shouldStopTranslation) throw new Error('ผู้ใช้สั่งหยุดการแปล');
+        if (onStatusUpdate) onStatusUpdate(`กำลังแปลด้วย ${modelName}...`);
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
         activeAbortController = new AbortController();
         const timeoutId = setTimeout(() => {
           if (activeAbortController) activeAbortController.abort();
-        }, 35000);
-
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelToUse)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-        const payload = {
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: "application/json",
-            temperature: 0.35
-          }
-        };
-
-        if (modelToUse.includes('gemini-3') && !modelToUse.includes('lite')) {
-          payload.generationConfig.thinkingConfig = { thinkingBudget: 0 };
-        }
+        }, 28000);
 
         try {
-          const response = await fetch(endpoint, {
+          const response = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            signal: activeAbortController.signal,
-            body: JSON.stringify(payload)
+            body: JSON.stringify(payload),
+            signal: activeAbortController.signal
           });
           clearTimeout(timeoutId);
 
           if (!response.ok) {
             const errData = await response.json().catch(() => ({}));
-            const msg = errData?.error?.message || `HTTP Error ${response.status}`;
-            throw new Error(msg);
+            const errMsg = errData.error?.message || `HTTP ${response.status}`;
+            if (response.status === 429 || response.status === 503 || response.status === 404) {
+              lastError = new Error(errMsg);
+              continue;
+            }
+            throw new Error(errMsg);
           }
 
           const data = await response.json();
-          const rawOutput = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          if (!rawOutput) throw new Error('AI ไม่ได้ส่งข้อความตอบกลับมา กรุณาลองใหม่อีกครั้ง');
-          return rawOutput;
+          const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawText) {
+            throw new Error('AI ไม่ส่งข้อมูลกลับมา');
+          }
+
+          let parsed;
+          try {
+            parsed = JSON.parse(rawText);
+          } catch (e) {
+            const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+            if (jsonMatch) {
+              parsed = JSON.parse(jsonMatch[0]);
+            } else {
+              throw new Error('รูปแบบผลลัพธ์จาก AI ไม่ถูกต้อง');
+            }
+          }
+
+          parsed.translatedTitle = (parsed.translatedTitle || '').replace(/[\u4e00-\u9fff]+/g, '').trim() || 'บทที่ไม่มีชื่อ';
+          parsed.translatedContent = (parsed.translatedContent || '')
+            .replace(/[\u4e00-\u9fff]+/g, '')
+            .replace(/\n{3,}/g, '\n\n')
+            .trim();
+
+          return parsed;
         } catch (err) {
           clearTimeout(timeoutId);
-          if (err.name === 'AbortError') {
-            if (shouldStopTranslation) {
-              throw new Error('USER_ABORTED');
-            }
-            throw new Error('การเชื่อมต่อใช้เวลานานเกิน 35 วินาที ระบบตัดการเชื่อมต่ออัตโนมัติ');
-          }
-          throw err;
-        } finally {
-          activeAbortController = null;
+          if (shouldStopTranslation) throw new Error('ผู้ใช้สั่งหยุดการแปล');
+          lastError = err.name === 'AbortError'
+            ? new Error('การเชื่อมต่อหมดเวลา (เกิน 28 วินาที)')
+            : err;
         }
-      };
-
-      let rawOutput = '';
-      try {
-        rawOutput = await executeFetch(activeModel);
-      } catch (err) {
-        if (err.message === 'USER_ABORTED') throw err;
-        const fallbackModel = activeModel === 'gemini-3-flash-preview' ? 'gemini-3.5-flash-lite' : 'gemini-3-flash-preview';
-        if (onStatusUpdate) onStatusUpdate(`สลับไปใช้โมเดลสำรอง (${fallbackModel})...`);
-        rawOutput = await executeFetch(fallbackModel);
       }
 
-      let parsed;
-      try {
-        const cleanJsonStr = rawOutput.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-        parsed = JSON.parse(cleanJsonStr);
-      } catch (e) {
-        throw new Error('รูปแบบข้อมูลที่ AI ตอบกลับผิดพลาด กรุณากดแปลใหม่อีกครั้ง');
-      }
-
-      if (parsed.detectedGenre) {
-        appState.detectedGenre = parsed.detectedGenre;
-        if (parsed.styleNote) appState.autoStyleRules = parsed.styleNote;
-      }
-
-      if (Array.isArray(parsed.newTerms) && extractGlossary) {
-        parsed.newTerms.forEach(term => {
-          if (term && term.cn && term.th) {
-            const cnClean = String(term.cn).trim();
-            const thClean = String(term.th).replace(/[\u4e00-\u9fff]+/g, '').trim();
-            if (cnClean && thClean) {
-              const exists = appState.glossary.some(g => g.cn === cnClean);
-              if (!exists) {
-                appState.glossary.push({
-                  id: 'term-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-                  cn: cnClean,
-                  th: thClean
-                });
-              }
-            }
-          }
-        });
-      }
-
-      const finalTitle = (parsed.translatedTitle || chineseTitle).replace(/[\u4e00-\u9fff]+/g, '').trim() || 'บทที่ใหม่';
-      const finalContent = (parsed.translatedContent || '').replace(/[\u4e00-\u9fff]+/g, '').trim();
-
-      return {
-        translatedTitle: finalTitle,
-        translatedContent: finalContent
-      };
+      throw lastError || new Error('ไม่สามารถแปลได้ กรุณาลองใหม่อีกครั้ง');
     }
 
     // =========================================================
-    // 4. ตัวอ้างอิง DOM Elements ทั้งหมด
+    // 4. ตัวแปรอ้างอิง DOM และฟังก์ชันแสดงผล UI
     // =========================================================
-    const el = {
-      readingProgressBar: document.getElementById('readingProgressBar'),
-      toggleSidebarBtn: document.getElementById('toggleSidebarBtn'),
-      sidebar: document.getElementById('sidebar'),
-      sidebarBackdrop: document.getElementById('sidebarBackdrop'),
-      novelTitleInput: document.getElementById('novelTitleInput'),
-      openNovelSwitcherBtn: document.getElementById('openNovelSwitcherBtn'),
-      genreBadge: document.getElementById('genreBadge'),
-      openAutoTranslateBtn: document.getElementById('openAutoTranslateBtn'),
-      openGlossaryBtn: document.getElementById('openGlossaryBtn'),
-      glossaryCountBadge: document.getElementById('glossaryCountBadge'),
-      exportZipBtn: document.getElementById('exportZipBtn'),
-      openSettingsBtn: document.getElementById('openSettingsBtn'),
-      apiStatusDot: document.getElementById('apiStatusDot'),
-      chapterCountBadge: document.getElementById('chapterCountBadge'),
-      searchChapterInput: document.getElementById('searchChapterInput'),
-      chapterList: document.getElementById('chapterList'),
-      addEmptyChapterBtn: document.getElementById('addEmptyChapterBtn'),
-      modeReadBtn: document.getElementById('modeReadBtn'),
-      modeBilingualBtn: document.getElementById('modeBilingualBtn'),
-      modeEditBtn: document.getElementById('modeEditBtn'),
-      themeDarkBtn: document.getElementById('themeDarkBtn'),
-      themeEmeraldBtn: document.getElementById('themeEmeraldBtn'),
-      themeSepiaBtn: document.getElementById('themeSepiaBtn'),
-      themeLightBtn: document.getElementById('themeLightBtn'),
-      fontMinusBtn: document.getElementById('fontMinusBtn'),
-      fontSizeLabel: document.getElementById('fontSizeLabel'),
-      fontPlusBtn: document.getElementById('fontPlusBtn'),
-      quickPolishToggleBtn: document.getElementById('quickPolishToggleBtn'),
-      retranslateChapterBtn: document.getElementById('retranslateChapterBtn'),
-      copyChapterBtn: document.getElementById('copyChapterBtn'),
-      deleteChapterBtn: document.getElementById('deleteChapterBtn'),
-      readViewContainer: document.getElementById('readViewContainer'),
-      chapterMetaHeader: document.getElementById('chapterMetaHeader'),
-      chapterMetaIndex: document.getElementById('chapterMetaIndex'),
-      chapterReadTime: document.getElementById('chapterReadTime'),
-      readChapterTitle: document.getElementById('readChapterTitle'),
-      readChapterContent: document.getElementById('readChapterContent'),
-      chapterNavFooter: document.getElementById('chapterNavFooter'),
-      prevChapterBtn: document.getElementById('prevChapterBtn'),
-      nextChapterBtn: document.getElementById('nextChapterBtn'),
-      editViewContainer: document.getElementById('editViewContainer'),
-      editChapterTitleInput: document.getElementById('editChapterTitleInput'),
-      autoFormatTextBtn: document.getElementById('autoFormatTextBtn'),
-      editChapterContentTextarea: document.getElementById('editChapterContentTextarea'),
-      saveEditBtn: document.getElementById('saveEditBtn'),
+    const novelTitleInput = document.getElementById('novelTitleInput');
+    const genreBadge = document.getElementById('genreBadge');
+    const glossaryCountBadge = document.getElementById('glossaryCountBadge');
+    const apiStatusDot = document.getElementById('apiStatusDot');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    const chapterCountBadge = document.getElementById('chapterCountBadge');
+    const searchChapterInput = document.getElementById('searchChapterInput');
+    const chapterList = document.getElementById('chapterList');
+    const readViewContainer = document.getElementById('readViewContainer');
+    const editViewContainer = document.getElementById('editViewContainer');
+    const chapterMetaHeader = document.getElementById('chapterMetaHeader');
+    const chapterMetaIndex = document.getElementById('chapterMetaIndex');
+    const chapterReadTime = document.getElementById('chapterReadTime');
+    const readChapterTitle = document.getElementById('readChapterTitle');
+    const readChapterContent = document.getElementById('readChapterContent');
+    const chapterNavFooter = document.getElementById('chapterNavFooter');
+    const prevChapterBtn = document.getElementById('prevChapterBtn');
+    const nextChapterBtn = document.getElementById('nextChapterBtn');
+    const editChapterTitleInput = document.getElementById('editChapterTitleInput');
+    const editChapterContentTextarea = document.getElementById('editChapterContentTextarea');
+    const readingProgressBar = document.getElementById('readingProgressBar');
+    const hiddenCopyBox = document.getElementById('hiddenCopyBox');
 
-      // Modal 1: Auto Translate
-      autoTranslateModal: document.getElementById('autoTranslateModal'),
-      closeAutoTranslateBtn: document.getElementById('closeAutoTranslateBtn'),
-      translationStyleSelect: document.getElementById('translationStyleSelect'),
-      editorialPolishCheck: document.getElementById('editorialPolishCheck'),
-      detectedChaptersInfo: document.getElementById('detectedChaptersInfo'),
-      detectedChapterPills: document.getElementById('detectedChapterPills'),
-      cleanJunkNowBtn: document.getElementById('cleanJunkNowBtn'),
-      rawChineseInput: document.getElementById('rawChineseInput'),
-      translateErrorBox: document.getElementById('translateErrorBox'),
-      autoExtractGlossaryCheck: document.getElementById('autoExtractGlossaryCheck'),
-      stopTranslateBtn: document.getElementById('stopTranslateBtn'),
-      startAutoTranslateBtn: document.getElementById('startAutoTranslateBtn'),
-
-      // Modal 2: Settings
-      settingsModal: document.getElementById('settingsModal'),
-      closeSettingsBtn: document.getElementById('closeSettingsBtn'),
-      apiKeyInput: document.getElementById('apiKeyInput'),
-      modelSelectInput: document.getElementById('modelSelectInput'),
-      backupJsonBtn: document.getElementById('backupJsonBtn'),
-      restoreJsonInput: document.getElementById('restoreJsonInput'),
-      saveSettingsBtn: document.getElementById('saveSettingsBtn'),
-
-      // Modal 3: Glossary
-      glossaryModal: document.getElementById('glossaryModal'),
-      closeGlossaryBtn: document.getElementById('closeGlossaryBtn'),
-      newTermCnInput: document.getElementById('newTermCnInput'),
-      newTermThInput: document.getElementById('newTermThInput'),
-      addTermBtn: document.getElementById('addTermBtn'),
-      glossaryListContainer: document.getElementById('glossaryListContainer'),
-
-      // Modal 4: Confirm Delete
-      confirmDeleteModal: document.getElementById('confirmDeleteModal'),
-      confirmDeleteText: document.getElementById('confirmDeleteText'),
-      cancelDeleteBtn: document.getElementById('cancelDeleteBtn'),
-      confirmDeleteBtn: document.getElementById('confirmDeleteBtn'),
-
-      // Modal 5: Novel Switcher
-      novelSwitcherModal: document.getElementById('novelSwitcherModal'),
-      closeNovelSwitcherBtn: document.getElementById('closeNovelSwitcherBtn'),
-      novelProjectsList: document.getElementById('novelProjectsList'),
-      createNewNovelBtn: document.getElementById('createNewNovelBtn'),
-
-      // Modal 6: Batch Re-translate
-      batchRetranslateModal: document.getElementById('batchRetranslateModal'),
-      closeBatchRetranslateBtn: document.getElementById('closeBatchRetranslateBtn'),
-      batchStyleSelect: document.getElementById('batchStyleSelect'),
-      batchPolishCheck: document.getElementById('batchPolishCheck'),
-      batchSelectedCountText: document.getElementById('batchSelectedCountText'),
-      selectAllRetranslateBtn: document.getElementById('selectAllRetranslateBtn'),
-      deselectAllRetranslateBtn: document.getElementById('deselectAllRetranslateBtn'),
-      batchChapterChecklist: document.getElementById('batchChapterChecklist'),
-      batchErrorBox: document.getElementById('batchErrorBox'),
-      stopBatchRetranslateBtn: document.getElementById('stopBatchRetranslateBtn'),
-      startBatchRetranslateBtn: document.getElementById('startBatchRetranslateBtn'),
-
-      toastBox: document.getElementById('toastBox'),
-      toastIcon: document.getElementById('toastIcon'),
-      toastMsg: document.getElementById('toastMsg'),
-      hiddenCopyBox: document.getElementById('hiddenCopyBox')
-    };
-
-    // =========================================================
-    // 5. ฟังก์ชันจัดการ UI & การแสดงผล
-    // =========================================================
-    let toastTimer = null;
     function showToast(msg, icon = '✅') {
-      el.toastIcon.textContent = icon;
-      el.toastMsg.textContent = msg;
-      el.toastBox.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.toastBox.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastMsg').textContent = msg;
+      box.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('translate-y-24', 'opacity-0');
       }, 3000);
     }
 
@@ -1157,97 +1040,77 @@ ${chineseContent}`;
         .replace(/"/g, '&quot;');
     }
 
-    function getCurrentChapter() {
-      return appState.chapters.find(c => c.id === appState.currentChapterId) || null;
-    }
-
     function applyTheme(theme) {
       appState.readerTheme = theme;
       document.body.classList.remove('theme-emerald', 'theme-sepia', 'theme-light');
       if (theme === 'emerald') document.body.classList.add('theme-emerald');
       if (theme === 'sepia') document.body.classList.add('theme-sepia');
       if (theme === 'light') document.body.classList.add('theme-light');
-
-      const buttons = {
-        dark: el.themeDarkBtn,
-        emerald: el.themeEmeraldBtn,
-        sepia: el.themeSepiaBtn,
-        light: el.themeLightBtn
-      };
-      Object.entries(buttons).forEach(([key, btn]) => {
-        if (!btn) return;
-        if (key === theme) {
-          btn.classList.add('ring-2', 'ring-amber-500', 'scale-110');
-        } else {
-          btn.classList.remove('ring-2', 'ring-amber-500', 'scale-110');
-        }
-      });
       saveAppState();
     }
 
-    function applyFontSize(size) {
-      appState.fontSize = Math.max(15, Math.min(30, size));
-      el.fontSizeLabel.textContent = `${appState.fontSize}px`;
-      el.readChapterContent.style.fontSize = `${appState.fontSize}px`;
-      saveAppState();
-    }
+    function updateHeaderAndBadges() {
+      novelTitleInput.value = appState.novelTitle;
+      genreBadge.textContent = appState.detectedGenre
+        ? `แนวเรื่อง: ${appState.detectedGenre}`
+        : 'พร้อมแปลอัตโนมัติ';
+      glossaryCountBadge.textContent = appState.glossary.length;
+      chapterCountBadge.textContent = `${appState.chapters.length} ตอน`;
 
-    function updateApiStatusUI() {
-      const hasKey = Boolean((appState.customApiKey || '').trim());
-      if (hasKey) {
-        el.apiStatusDot.classList.remove('bg-rose-500');
-        el.apiStatusDot.classList.add('bg-emerald-400');
+      if (appState.customApiKey && appState.customApiKey.trim().length > 10) {
+        apiStatusDot.classList.remove('bg-rose-500');
+        apiStatusDot.classList.add('bg-emerald-400');
       } else {
-        el.apiStatusDot.classList.remove('bg-emerald-400');
-        el.apiStatusDot.classList.add('bg-rose-500');
+        apiStatusDot.classList.remove('bg-emerald-400');
+        apiStatusDot.classList.add('bg-rose-500');
       }
-    }
 
-    function updatePolishToggleUI() {
+      const polishBtn = document.getElementById('quickPolishToggleBtn');
       if (appState.editorialPolish) {
-        el.quickPolishToggleBtn.textContent = '✍️ เกลาสำนวน: เปิด';
-        el.quickPolishToggleBtn.className = 'px-2.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 text-xs font-semibold transition-all';
+        polishBtn.textContent = '✍️ เกลาสำนวน: เปิด';
+        polishBtn.className = 'px-2.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 text-xs font-semibold transition-all';
       } else {
-        el.quickPolishToggleBtn.textContent = '✍️ เกลาสำนวน: ปิด';
-        el.quickPolishToggleBtn.className = 'px-2.5 py-1.5 rounded-xl elevated-bg muted-text border text-xs font-medium transition-all';
+        polishBtn.textContent = '✍️ เกลาสำนวน: ปิด';
+        polishBtn.className = 'px-2.5 py-1.5 rounded-xl elevated-bg border muted-text text-xs font-semibold transition-all';
       }
-      if (el.editorialPolishCheck) el.editorialPolishCheck.checked = appState.editorialPolish;
-      if (el.batchPolishCheck) el.batchPolishCheck.checked = appState.editorialPolish;
+
+      document.getElementById('fontSizeLabel').textContent = `${appState.fontSize}px`;
+      readChapterContent.style.fontSize = `${appState.fontSize}px`;
     }
 
     function renderChapterList() {
-      const keyword = (el.searchChapterInput.value || '').trim().toLowerCase();
-      el.chapterCountBadge.textContent = `${appState.chapters.length} ตอน`;
-      el.chapterList.innerHTML = '';
+      const keyword = (searchChapterInput.value || '').trim().toLowerCase();
+      chapterList.innerHTML = '';
 
-      const filtered = appState.chapters.filter(ch =>
-        (ch.title || '').toLowerCase().includes(keyword) ||
-        (ch.originalTitle || '').toLowerCase().includes(keyword)
-      );
-
-      if (filtered.length === 0) {
-        el.chapterList.innerHTML = `<li class="text-center text-xs muted-text py-8 px-3">ยังไม่มีรายการตอน<br>กดปุ่ม "วางต้นฉบับจีน → แปล Auto" ด้านบนได้เลย</li>`;
+      if (appState.chapters.length === 0) {
+        chapterList.innerHTML = `
+          <li class="text-center py-10 px-4 text-xs muted-text">
+            ยังไม่มีตอนนิยาย<br>กดปุ่ม <strong class="text-amber-500">⚡ วางต้นฉบับจีน</strong> ด้านบนเพื่อเริ่มแปลได้เลย
+          </li>`;
         return;
       }
 
-      filtered.forEach((ch) => {
-        const realIndex = appState.chapters.findIndex(item => item.id === ch.id);
-        const isActive = ch.id === appState.currentChapterId;
+      appState.chapters.forEach((chap, idx) => {
+        if (keyword && !chap.title.toLowerCase().includes(keyword) && !(chap.cnTitle || '').toLowerCase().includes(keyword)) {
+          return;
+        }
+
+        const isActive = chap.id === appState.currentChapterId;
         const li = document.createElement('li');
-        li.className = `group px-3 py-2.5 rounded-xl cursor-pointer transition-all flex items-center justify-between gap-2 text-xs ${
+        li.className = `group flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl cursor-pointer transition-all ${
           isActive
-            ? 'bg-amber-500 text-slate-950 font-bold shadow-sm'
-            : 'hover:bg-amber-500/10 muted-text'
+            ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
+            : 'hover:bg-slate-800/40'
         }`;
 
         li.innerHTML = `
           <div class="min-w-0 flex-1">
-            <div class="truncate">${escapeHtml(ch.title || `ตอนที่ ${realIndex + 1}`)}</div>
-            ${ch.originalTitle ? `<div class="text-[10px] opacity-70 truncate mt-0.5">${escapeHtml(ch.originalTitle)}</div>` : ''}
+            <div class="text-xs sm:text-sm truncate">${escapeHtml(chap.title)}</div>
+            ${chap.cnTitle ? `<div class="text-[11px] truncate ${isActive ? 'text-slate-900/75' : 'muted-text'}">${escapeHtml(chap.cnTitle)}</div>` : ''}
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="text-[10px] px-1.5 py-0.5 rounded-md ${isActive ? 'bg-black/15' : 'bg-slate-500/15'}">#${realIndex + 1}</span>
-            <button type="button" class="sidebar-delete-ch-btn p-1 rounded-lg transition-colors ${isActive ? 'hover:bg-black/15 text-slate-950' : 'opacity-70 hover:opacity-100 hover:bg-rose-500/20 text-rose-400'}" title="ลบตอนนี้">
+          <div class="flex items-center gap-1 shrink-0">
+            <span class="text-[11px] px-1.5 py-0.5 rounded-lg font-bold ${isActive ? 'bg-black/15 text-slate-950' : 'elevated-bg muted-text'}">#${idx + 1}</span>
+            <button data-del-id="${chap.id}" class="p-1 rounded-lg opacity-75 hover:opacity-100 transition-opacity ${isActive ? 'hover:bg-black/15 text-slate-950' : 'hover:bg-rose-500/20 text-rose-400'}" title="ลบตอนนี้">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
               </svg>
@@ -1255,47 +1118,42 @@ ${chineseContent}`;
           </div>
         `;
 
-        li.querySelector('.sidebar-delete-ch-btn').addEventListener('click', (e) => {
-          e.stopPropagation();
-          pendingDeleteChapterId = ch.id;
-          el.confirmDeleteText.textContent = `ต้องการลบ "${ch.title || `ตอนที่ ${realIndex + 1}`}" ใช่หรือไม่?`;
-          el.confirmDeleteModal.classList.remove('hidden');
-          el.confirmDeleteModal.classList.add('flex');
+        li.addEventListener('click', (e) => {
+          const delBtn = e.target.closest('button[data-del-id]');
+          if (delBtn) {
+            e.stopPropagation();
+            promptDeleteChapter(chap.id);
+            return;
+          }
+          selectChapter(chap.id);
+          if (window.innerWidth < 768) {
+            closeMobileSidebar();
+          }
         });
 
-        li.addEventListener('click', () => {
-          saveCurrentScrollPosition();
-          appState.currentChapterId = ch.id;
-          saveAppState();
-          renderChapterList();
-          renderMainWorkspace();
-          if (window.innerWidth < 768) closeMobileSidebar();
-        });
-
-        el.chapterList.appendChild(li);
+        chapterList.appendChild(li);
       });
     }
 
-    function renderMainWorkspace() {
-      const ch = getCurrentChapter();
+    function selectChapter(chapterId) {
+      if (appState.currentChapterId && readViewContainer) {
+        appState.scrollPositions[appState.currentChapterId] = readViewContainer.scrollTop;
+      }
+      appState.currentChapterId = chapterId;
+      saveAppState();
+      renderChapterList();
+      renderCurrentChapter();
+    }
 
-      el.modeReadBtn.className = appState.viewMode === 'read'
-        ? 'px-3 py-1 text-xs sm:text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 shadow-sm transition-all'
-        : 'px-3 py-1 text-xs sm:text-sm font-medium rounded-lg muted-text hover:opacity-100 transition-all';
-      el.modeBilingualBtn.className = appState.viewMode === 'bilingual'
-        ? 'px-3 py-1 text-xs sm:text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 shadow-sm transition-all'
-        : 'px-3 py-1 text-xs sm:text-sm font-medium rounded-lg muted-text hover:opacity-100 transition-all';
-      el.modeEditBtn.className = appState.viewMode === 'edit'
-        ? 'px-3 py-1 text-xs sm:text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 shadow-sm transition-all'
-        : 'px-3 py-1 text-xs sm:text-sm font-medium rounded-lg muted-text hover:opacity-100 transition-all';
+    function renderCurrentChapter() {
+      const idx = appState.chapters.findIndex(c => c.id === appState.currentChapterId);
+      const chap = idx >= 0 ? appState.chapters[idx] : null;
 
-      if (!ch) {
-        el.readViewContainer.classList.remove('hidden');
-        el.editViewContainer.classList.add('hidden');
-        el.chapterMetaHeader.classList.add('hidden');
-        el.chapterNavFooter.classList.add('hidden');
-        el.readChapterTitle.textContent = 'ยินดีต้อนรับสู่ MyNovel Studio';
-        el.readChapterContent.innerHTML = `
+      if (!chap) {
+        chapterMetaHeader.classList.add('hidden');
+        chapterNavFooter.classList.add('hidden');
+        readChapterTitle.textContent = 'ยินดีต้อนรับสู่ MyNovel Studio';
+        readChapterContent.innerHTML = `
           <div class="p-6 sm:p-8 rounded-2xl surface-bg border space-y-4">
             <h2 class="text-lg sm:text-xl font-bold text-amber-500">เริ่มต้นใช้งานใน 2 ขั้นตอน</h2>
             <div class="space-y-2.5 text-sm muted-text">
@@ -1306,625 +1164,573 @@ ${chineseContent}`;
         return;
       }
 
-      const idx = appState.chapters.findIndex(c => c.id === ch.id);
-      const charCount = (ch.content || '').length;
-      const readMins = Math.max(1, Math.ceil(charCount / 650));
+      chapterMetaHeader.classList.remove('hidden');
+      chapterMetaIndex.textContent = `ตอนที่ ${idx + 1} / ${appState.chapters.length}`;
+      const charCount = (chap.content || '').length;
+      const mins = Math.max(1, Math.round(charCount / 650));
+      chapterReadTime.textContent = `~${charCount.toLocaleString()} ตัวอักษร • อ่านราว ${mins} นาที`;
 
-      if (appState.viewMode === 'edit') {
-        el.readViewContainer.classList.add('hidden');
-        el.editViewContainer.classList.remove('hidden');
-        el.editChapterTitleInput.value = ch.title || '';
-        el.editChapterContentTextarea.value = ch.content || '';
-        return;
-      }
+      readChapterTitle.textContent = chap.title;
+      editChapterTitleInput.value = chap.title;
+      editChapterContentTextarea.value = chap.content || '';
 
-      el.readViewContainer.classList.remove('hidden');
-      el.editViewContainer.classList.add('hidden');
-      el.chapterMetaHeader.classList.remove('hidden');
-      el.chapterNavFooter.classList.remove('hidden');
+      const thParas = (chap.content || '').split(/\n+/).map(p => p.trim()).filter(Boolean);
+      const cnParas = (chap.cnContent || '').split(/\n+/).map(p => p.trim()).filter(Boolean);
 
-      el.chapterMetaIndex.textContent = `ตอนที่ ${idx + 1} จาก ${appState.chapters.length}`;
-      el.chapterReadTime.textContent = `~${charCount.toLocaleString()} ตัวอักษร • อ่านราว ${readMins} นาที`;
-      el.readChapterTitle.textContent = ch.title || `ตอนที่ ${idx + 1}`;
-
-      const thParas = (ch.content || '').split(/\n+/).map(p => p.trim()).filter(Boolean);
-      const cnParas = (ch.originalContent || '').split(/\n+/).map(p => p.trim()).filter(Boolean);
-
-      if (appState.viewMode === 'bilingual' && cnParas.length > 0) {
+      if (appState.viewMode === 'bilingual') {
         const maxLen = Math.max(thParas.length, cnParas.length);
         let html = '';
         for (let i = 0; i < maxLen; i++) {
-          const cnText = cnParas[i] ? `<p class="text-xs sm:text-sm muted-text opacity-75 mb-1.5 font-sans leading-relaxed">${escapeHtml(cnParas[i])}</p>` : '';
-          const thText = thParas[i] ? `<p class="indent-8">${escapeHtml(thParas[i])}</p>` : '';
-          html += `<div class="p-4 rounded-2xl surface-bg border">${cnText}${thText}</div>`;
+          const cnLine = cnParas[i] || '';
+          const thLine = thParas[i] || '';
+          html += `
+            <div class="p-4 rounded-2xl surface-bg border space-y-2">
+              ${cnLine ? `<p class="text-xs sm:text-sm muted-text leading-relaxed">${escapeHtml(cnLine)}</p>` : ''}
+              <p class="indent-8 leading-relaxed">${escapeHtml(thLine)}</p>
+            </div>`;
         }
-        el.readChapterContent.innerHTML = html;
+        readChapterContent.innerHTML = html || '<p class="muted-text">ไม่มีเนื้อหา</p>';
       } else {
-        if (thParas.length === 0) {
-          el.readChapterContent.innerHTML = `<p class="muted-text italic">ยังไม่มีเนื้อหาในตอนนี้</p>`;
-        } else {
-          el.readChapterContent.innerHTML = thParas
-            .map(p => `<p class="indent-8">${escapeHtml(p)}</p>`)
-            .join('');
-        }
+        readChapterContent.innerHTML = thParas.length > 0
+          ? thParas.map(p => {
+              const isShortLine = p.length < 35;
+              return `<p class="${isShortLine ? 'font-medium opacity-95' : 'indent-8'}">${escapeHtml(p)}</p>`;
+            }).join('')
+          : '<p class="muted-text">ไม่มีเนื้อหา</p>';
       }
 
-      el.prevChapterBtn.disabled = idx <= 0;
-      el.nextChapterBtn.disabled = idx >= appState.chapters.length - 1;
+      chapterNavFooter.classList.remove('hidden');
+      prevChapterBtn.disabled = idx <= 0;
+      nextChapterBtn.disabled = idx >= appState.chapters.length - 1;
 
-      const savedScroll = appState.scrollPositions[ch.id] || 0;
+      const savedScroll = appState.scrollPositions[chap.id] || 0;
       requestAnimationFrame(() => {
-        el.readViewContainer.scrollTop = savedScroll;
+        readViewContainer.scrollTop = savedScroll;
         updateReadingProgress();
       });
     }
 
+    function updateReadingProgress() {
+      const el = readViewContainer;
+      const maxScroll = el.scrollHeight - el.clientHeight;
+      const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (el.scrollTop / maxScroll) * 100)) : 0;
+      readingProgressBar.style.width = `${pct}%`;
+    }
+
+    function setViewMode(mode) {
+      appState.viewMode = mode;
+      const btns = {
+        read: document.getElementById('modeReadBtn'),
+        bilingual: document.getElementById('modeBilingualBtn'),
+        edit: document.getElementById('modeEditBtn')
+      };
+
+      Object.entries(btns).forEach(([key, btn]) => {
+        if (key === mode) {
+          btn.className = 'px-3 py-1 text-xs sm:text-sm font-semibold rounded-lg bg-amber-500 text-slate-950 shadow-sm transition-all';
+        } else {
+          btn.className = 'px-3 py-1 text-xs sm:text-sm font-medium rounded-lg muted-text hover:opacity-100 transition-all';
+        }
+      });
+
+      if (mode === 'edit') {
+        readViewContainer.classList.add('hidden');
+        editViewContainer.classList.remove('hidden');
+      } else {
+        editViewContainer.classList.add('hidden');
+        readViewContainer.classList.remove('hidden');
+        renderCurrentChapter();
+      }
+      saveAppState();
+    }
+
+    // =========================================================
+    // 5. จัดการการลบตอน, คลังศัพท์, สลับเรื่อง และส่งออกไฟล์
+    // =========================================================
+    let pendingDeleteChapterId = null;
+
+    function promptDeleteChapter(chapterId) {
+      const chap = appState.chapters.find(c => c.id === chapterId);
+      if (!chap) return;
+      pendingDeleteChapterId = chapterId;
+      document.getElementById('confirmDeleteText').textContent = `ต้องการลบ "${chap.title}" ใช่หรือไม่?`;
+      const modal = document.getElementById('confirmDeleteModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function executeDeleteChapter() {
+      if (!pendingDeleteChapterId) return;
+      const idx = appState.chapters.findIndex(c => c.id === pendingDeleteChapterId);
+      if (idx >= 0) {
+        appState.chapters.splice(idx, 1);
+        if (appState.currentChapterId === pendingDeleteChapterId) {
+          const nextChap = appState.chapters[idx] || appState.chapters[idx - 1] || null;
+          appState.currentChapterId = nextChap ? nextChap.id : null;
+        }
+        saveAppState();
+        updateHeaderAndBadges();
+        renderChapterList();
+        renderCurrentChapter();
+        showToast('ลบตอนเรียบร้อยแล้ว', '🗑️');
+      }
+      pendingDeleteChapterId = null;
+      const modal = document.getElementById('confirmDeleteModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
     function renderGlossaryList() {
-      el.glossaryCountBadge.textContent = appState.glossary.length;
+      const container = document.getElementById('glossaryListContainer');
       if (appState.glossary.length === 0) {
-        el.glossaryListContainer.innerHTML = `<div class="text-center text-xs text-slate-400 py-8">ยังไม่มีคำศัพท์ในคลัง (ระบบจะดึงชื่อตัวละครเข้าคลังให้อัตโนมัติเมื่อคุณกดแปล)</div>`;
+        container.innerHTML = '<div class="text-center py-8 text-xs text-slate-400">ยังไม่มีคำศัพท์ในคลัง ระบบจะสกัดให้อัตโนมัติเมื่อแปลตอนใหม่ หรือเพิ่มเองด้านบนได้เลย</div>';
         return;
       }
 
-      el.glossaryListContainer.innerHTML = appState.glossary.map(item => `
-        <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs sm:text-sm">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="font-bold text-amber-400 truncate">${escapeHtml(item.cn)}</span>
-            <span class="text-slate-500">→</span>
-            <span class="text-slate-100 font-medium truncate">${escapeHtml(item.th)}</span>
+      container.innerHTML = appState.glossary.map((item, index) => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-950 border border-slate-800">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 text-sm">
+              <span class="font-bold text-amber-400">${escapeHtml(item.cn)}</span>
+              <span class="text-slate-500">→</span>
+              <span class="font-bold text-white">${escapeHtml(item.th)}</span>
+            </div>
+            ${item.note ? `<div class="text-xs text-slate-400 mt-0.5 truncate">${escapeHtml(item.note)}</div>` : ''}
           </div>
-          <button data-del-term="${item.id}" class="text-rose-400 hover:text-rose-300 px-2 py-1 rounded-lg hover:bg-rose-950/50 text-xs shrink-0">ลบ</button>
+          <button data-gloss-idx="${index}" class="p-1.5 rounded-xl hover:bg-rose-500/20 text-rose-400 text-xs font-bold">ลบ</button>
         </div>
       `).join('');
 
-      el.glossaryListContainer.querySelectorAll('[data-del-term]').forEach(btn => {
+      container.querySelectorAll('button[data-gloss-idx]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-del-term');
-          appState.glossary = appState.glossary.filter(g => g.id !== id);
+          const i = parseInt(btn.getAttribute('data-gloss-idx'), 10);
+          appState.glossary.splice(i, 1);
           saveAppState();
+          updateHeaderAndBadges();
           renderGlossaryList();
         });
       });
     }
 
-    function renderAll() {
-      el.novelTitleInput.value = appState.novelTitle;
-      el.genreBadge.textContent = appState.detectedGenre ? `แนวเรื่อง: ${appState.detectedGenre}` : 'พร้อมแปลอัตโนมัติ';
-      updateApiStatusUI();
-      updatePolishToggleUI();
-      applyTheme(appState.readerTheme);
-      applyFontSize(appState.fontSize);
-      renderGlossaryList();
-      renderChapterList();
-      renderMainWorkspace();
+    function renderNovelProjectsList() {
+      const list = document.getElementById('novelProjectsList');
+      const novels = Object.values(projectsStore.novels).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+      list.innerHTML = novels.map(novel => {
+        const isCurrent = novel.id === projectsStore.activeNovelId;
+        const count = (novel.chapters || []).length;
+        return `
+          <div class="flex items-center justify-between gap-2 p-3.5 rounded-2xl border transition-all ${
+            isCurrent ? 'bg-amber-500/15 border-amber-500 text-white' : 'bg-slate-950 border-slate-800 hover:border-slate-700 text-slate-200'
+          }">
+            <div data-switch-novel="${novel.id}" class="min-w-0 flex-1 cursor-pointer">
+              <div class="font-bold text-sm truncate">${escapeHtml(novel.novelTitle || 'ไม่มีชื่อเรื่อง')}</div>
+              <div class="text-xs text-slate-400 mt-0.5">${count} ตอน ${novel.detectedGenre ? `• ${escapeHtml(novel.detectedGenre)}` : ''}</div>
+            </div>
+            ${novels.length > 1 && !isCurrent ? `<button data-del-novel="${novel.id}" class="px-2.5 py-1 rounded-xl bg-rose-500/15 text-rose-400 text-xs font-semibold">ลบ</button>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('[data-switch-novel]').forEach(el => {
+        el.addEventListener('click', () => {
+          const id = el.getAttribute('data-switch-novel');
+          saveAppState();
+          projectsStore.activeNovelId = id;
+          localStorage.setItem(PROJECTS_KEY, JSON.stringify(projectsStore));
+          loadAppState();
+          updateHeaderAndBadges();
+          renderChapterList();
+          renderCurrentChapter();
+          closeModal('novelSwitcherModal');
+          showToast(`สลับไปยัง "${appState.novelTitle}"`, '📚');
+        });
+      });
+
+      list.querySelectorAll('[data-del-novel]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute('data-del-novel');
+          delete projectsStore.novels[id];
+          saveAppState();
+          renderNovelProjectsList();
+        });
+      });
     }
 
     // =========================================================
-    // 6. การควบคุมแถบข้าง (Sidebar) & Progress Bar
+    // 6. การเชื่อมต่อ Event Listeners ทั้งหมด
     // =========================================================
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+    }
+
     function openMobileSidebar() {
-      el.sidebar.classList.remove('-translate-x-full');
-      el.sidebarBackdrop.classList.remove('hidden');
+      sidebar.classList.remove('-translate-x-full');
+      sidebarBackdrop.classList.remove('hidden');
     }
 
     function closeMobileSidebar() {
-      el.sidebar.classList.add('-translate-x-full');
-      el.sidebarBackdrop.classList.add('hidden');
+      sidebar.classList.add('-translate-x-full');
+      sidebarBackdrop.classList.add('hidden');
     }
 
-    el.toggleSidebarBtn.addEventListener('click', () => {
-      if (window.innerWidth < 768) {
-        if (el.sidebar.classList.contains('-translate-x-full')) {
-          openMobileSidebar();
-        } else {
-          closeMobileSidebar();
-        }
-      } else {
-        el.sidebar.classList.toggle('md:hidden');
-      }
-    });
-
-    el.sidebarBackdrop.addEventListener('click', closeMobileSidebar);
-
-    function saveCurrentScrollPosition() {
-      const ch = getCurrentChapter();
-      if (ch && appState.viewMode !== 'edit') {
-        appState.scrollPositions[ch.id] = el.readViewContainer.scrollTop;
-      }
-    }
-
-    function updateReadingProgress() {
-      const container = el.readViewContainer;
-      const maxScroll = container.scrollHeight - container.clientHeight;
-      if (maxScroll <= 0) {
-        el.readingProgressBar.style.width = '100%';
-        return;
-      }
-      const pct = Math.min(100, Math.max(0, (container.scrollTop / maxScroll) * 100));
-      el.readingProgressBar.style.width = `${pct.toFixed(1)}%`;
-    }
-
-    el.readViewContainer.addEventListener('scroll', () => {
-      updateReadingProgress();
-      saveCurrentScrollPosition();
-      saveAppState();
-    });
-
-    // =========================================================
-    // 7. การควบคุมการอ่าน แก้ไข คัดลอก และลบตอน
-    // =========================================================
-    el.novelTitleInput.addEventListener('input', () => {
-      appState.novelTitle = el.novelTitleInput.value.trim() || 'MyNovel Studio';
-      saveAppState();
-    });
-
-    el.searchChapterInput.addEventListener('input', renderChapterList);
-
-    el.modeReadBtn.addEventListener('click', () => {
-      appState.viewMode = 'read';
-      renderMainWorkspace();
-    });
-
-    el.modeBilingualBtn.addEventListener('click', () => {
-      appState.viewMode = 'bilingual';
-      renderMainWorkspace();
-    });
-
-    el.modeEditBtn.addEventListener('click', () => {
-      if (!getCurrentChapter()) return showToast('ยังไม่มีตอนให้แก้ไข', '⚠️');
-      appState.viewMode = 'edit';
-      renderMainWorkspace();
-    });
-
-    el.themeDarkBtn.addEventListener('click', () => applyTheme('dark'));
-    el.themeEmeraldBtn.addEventListener('click', () => applyTheme('emerald'));
-    el.themeSepiaBtn.addEventListener('click', () => applyTheme('sepia'));
-    el.themeLightBtn.addEventListener('click', () => applyTheme('light'));
-
-    el.fontMinusBtn.addEventListener('click', () => applyFontSize(appState.fontSize - 1));
-    el.fontPlusBtn.addEventListener('click', () => applyFontSize(appState.fontSize + 1));
-
-    el.quickPolishToggleBtn.addEventListener('click', () => {
-      appState.editorialPolish = !appState.editorialPolish;
-      saveAppState();
-      updatePolishToggleUI();
-      showToast(appState.editorialPolish ? 'เปิดโหมดบรรณาธิการเกลาสำนวนแล้ว' : 'ปิดโหมดเกลาสำนวนเข้มข้นแล้ว', '✍️');
-    });
-
-    el.prevChapterBtn.addEventListener('click', () => {
-      const idx = appState.chapters.findIndex(c => c.id === appState.currentChapterId);
-      if (idx > 0) {
-        saveCurrentScrollPosition();
-        appState.currentChapterId = appState.chapters[idx - 1].id;
-        saveAppState();
-        renderChapterList();
-        renderMainWorkspace();
-      }
-    });
-
-    el.nextChapterBtn.addEventListener('click', () => {
-      const idx = appState.chapters.findIndex(c => c.id === appState.currentChapterId);
-      if (idx !== -1 && idx < appState.chapters.length - 1) {
-        saveCurrentScrollPosition();
-        appState.currentChapterId = appState.chapters[idx + 1].id;
-        saveAppState();
-        renderChapterList();
-        renderMainWorkspace();
-      }
-    });
-
-    el.editChapterTitleInput.addEventListener('input', () => {
-      const ch = getCurrentChapter();
-      if (ch) {
-        ch.title = el.editChapterTitleInput.value;
-        saveAppState();
-        renderChapterList();
-      }
-    });
-
-    el.editChapterContentTextarea.addEventListener('input', () => {
-      const ch = getCurrentChapter();
-      if (ch) {
-        ch.content = el.editChapterContentTextarea.value;
-        saveAppState();
-      }
-    });
-
-    el.autoFormatTextBtn.addEventListener('click', () => {
-      const ch = getCurrentChapter();
-      if (!ch) return;
-      const formatted = el.editChapterContentTextarea.value
-        .split(/\n+/)
-        .map(line => line.trim())
-        .filter(Boolean)
-        .join('\n\n');
-      el.editChapterContentTextarea.value = formatted;
-      ch.content = formatted;
-      saveAppState();
-      showToast('จัดระเบียบย่อหน้าเรียบร้อยแล้ว', '✨');
-    });
-
-    el.saveEditBtn.addEventListener('click', () => {
-      appState.viewMode = 'read';
-      renderMainWorkspace();
-      showToast('บันทึกการแก้ไขแล้ว');
-    });
-
-    el.addEmptyChapterBtn.addEventListener('click', () => {
-      const newCh = {
-        id: 'ch-' + Date.now(),
-        title: `บทที่ ${appState.chapters.length + 1} ตอนใหม่`,
-        content: '',
-        originalTitle: '',
-        originalContent: ''
-      };
-      appState.chapters.push(newCh);
-      appState.currentChapterId = newCh.id;
-      appState.viewMode = 'edit';
-      saveAppState();
-      renderChapterList();
-      renderMainWorkspace();
-    });
-
-    el.copyChapterBtn.addEventListener('click', () => {
-      const ch = getCurrentChapter();
-      if (!ch) return showToast('ยังไม่มีเนื้อหาให้คัดลอก', '⚠️');
-      const fullText = `${ch.title}\n\n${ch.content}`;
-      el.hiddenCopyBox.value = fullText;
-      el.hiddenCopyBox.select();
-      document.execCommand('copy');
-      showToast('คัดลอกชื่อตอนและเนื้อหาแล้ว', '📋');
-    });
-
-    // ลบตอน (รองรับทั้งปุ่มด้านบนและปุ่มถังขยะในสารบัญ)
-    let pendingDeleteChapterId = null;
-
-    el.deleteChapterBtn.addEventListener('click', () => {
-      const ch = getCurrentChapter();
-      if (!ch) return showToast('ยังไม่มีตอนให้ลบ', '⚠️');
-      pendingDeleteChapterId = ch.id;
-      el.confirmDeleteText.textContent = `ต้องการลบ "${ch.title}" ใช่หรือไม่?`;
-      el.confirmDeleteModal.classList.remove('hidden');
-      el.confirmDeleteModal.classList.add('flex');
-    });
-
-    el.cancelDeleteBtn.addEventListener('click', () => {
-      pendingDeleteChapterId = null;
-      el.confirmDeleteModal.classList.add('hidden');
-      el.confirmDeleteModal.classList.remove('flex');
-    });
-
-    el.confirmDeleteBtn.addEventListener('click', () => {
-      const targetId = pendingDeleteChapterId || appState.currentChapterId;
-      const idx = appState.chapters.findIndex(c => c.id === targetId);
-      if (idx !== -1) {
-        appState.chapters.splice(idx, 1);
-        if (appState.currentChapterId === targetId) {
-          const nextCh = appState.chapters[idx] || appState.chapters[idx - 1] || null;
-          appState.currentChapterId = nextCh ? nextCh.id : null;
-        }
-        saveAppState();
-        renderAll();
-        showToast('ลบตอนเรียบร้อยแล้ว', '🗑️');
-      }
-      pendingDeleteChapterId = null;
-      el.confirmDeleteModal.classList.add('hidden');
-      el.confirmDeleteModal.classList.remove('flex');
-    });
-
-    // =========================================================
-    // 8. MODAL 1: วางต้นฉบับจีน -> แปล Auto
-    // =========================================================
     function updateDetectedPreview() {
-      const text = el.rawChineseInput.value;
-      if (!text.trim()) {
-        el.detectedChaptersInfo.textContent = 'รอวางต้นฉบับภาษาจีน...';
-        el.detectedChapterPills.classList.add('hidden');
-        el.detectedChapterPills.innerHTML = '';
+      const raw = document.getElementById('rawChineseInput').value;
+      const chapters = splitChineseChapters(raw);
+      const info = document.getElementById('detectedChaptersInfo');
+      const pills = document.getElementById('detectedChapterPills');
+
+      if (!raw.trim()) {
+        info.textContent = 'รอวางต้นฉบับภาษาจีน...';
+        pills.classList.add('hidden');
+        pills.innerHTML = '';
         return;
       }
-      const split = splitChineseChapters(text);
-      if (split.length === 0) {
-        el.detectedChaptersInfo.textContent = '⚠️ พบเฉพาะข้อความขยะหน้าเว็บ ไม่มีเนื้อหานิยาย';
-        el.detectedChapterPills.classList.add('hidden');
-        el.detectedChapterPills.innerHTML = '';
-      } else {
-        el.detectedChaptersInfo.textContent = `✅ ตรวจพบเนื้อหาจริง ${split.length} ตอน (พร้อมแปลแยกตอนให้อัตโนมัติ)`;
-        el.detectedChapterPills.classList.remove('hidden');
-        el.detectedChapterPills.innerHTML = split.map((item, idx) => `
-          <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-slate-200 truncate max-w-[230px]" title="${escapeHtml(item.title)}">
-            <strong class="text-amber-400">#${idx + 1}</strong> ${escapeHtml(item.title)}
+
+      info.textContent = `✅ ตรวจพบเนื้อหาจริง ${chapters.length} ตอน (พร้อมแปลแยกตอนให้อัตโนมัติ)`;
+      if (chapters.length > 0) {
+        pills.classList.remove('hidden');
+        pills.innerHTML = chapters.map((c, idx) => `
+          <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] text-amber-300 font-medium">
+            #${idx + 1} ${escapeHtml(c.title)}
           </span>
         `).join('');
+      } else {
+        pills.classList.add('hidden');
       }
     }
 
-    el.openAutoTranslateBtn.addEventListener('click', () => {
-      el.translateErrorBox.classList.add('hidden');
-      el.translationStyleSelect.value = appState.translationStyle || 'literary';
-      el.editorialPolishCheck.checked = appState.editorialPolish;
-      el.autoTranslateModal.classList.remove('hidden');
-      el.autoTranslateModal.classList.add('flex');
-      updateDetectedPreview();
-      el.rawChineseInput.focus();
-    });
-
-    el.closeAutoTranslateBtn.addEventListener('click', () => {
-      if (isTranslating) return showToast('กำลังแปลอยู่ กรุณากดหยุดแปลก่อนปิดหน้าต่าง', '⏳');
-      el.autoTranslateModal.classList.add('hidden');
-      el.autoTranslateModal.classList.remove('flex');
-    });
-
-    el.rawChineseInput.addEventListener('input', updateDetectedPreview);
-
-    el.cleanJunkNowBtn.addEventListener('click', () => {
-      const cleaned = cleanChineseWebJunk(el.rawChineseInput.value);
-      el.rawChineseInput.value = cleaned;
-      updateDetectedPreview();
-      showToast('ล้างขยะหน้าเว็บจีนเรียบร้อยแล้ว', '🧹');
-    });
-
-    el.stopTranslateBtn.addEventListener('click', () => {
-      shouldStopTranslation = true;
-      if (activeAbortController) {
-        activeAbortController.abort();
+    document.getElementById('toggleSidebarBtn').addEventListener('click', () => {
+      if (window.innerWidth < 768) {
+        if (sidebar.classList.contains('-translate-x-full')) openMobileSidebar();
+        else closeMobileSidebar();
+      } else {
+        sidebar.classList.toggle('hidden');
       }
-      el.stopTranslateBtn.textContent = 'กำลังยกเลิก...';
+    });
+    sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+    novelTitleInput.addEventListener('input', () => {
+      appState.novelTitle = novelTitleInput.value.trim() || 'MyNovel Studio';
+      saveAppState();
     });
 
-    el.startAutoTranslateBtn.addEventListener('click', async () => {
-      if (isTranslating) return;
+    searchChapterInput.addEventListener('input', renderChapterList);
 
-      const rawText = el.rawChineseInput.value;
-      const chaptersToTranslate = splitChineseChapters(rawText);
+    document.getElementById('addEmptyChapterBtn').addEventListener('click', () => {
+      const newChap = {
+        id: 'chap-' + Date.now(),
+        title: `บทที่ ${appState.chapters.length + 1} ตอนใหม่`,
+        cnTitle: '',
+        cnContent: '',
+        content: ''
+      };
+      appState.chapters.push(newChap);
+      appState.currentChapterId = newChap.id;
+      saveAppState();
+      updateHeaderAndBadges();
+      renderChapterList();
+      setViewMode('edit');
+    });
+
+    document.getElementById('modeReadBtn').addEventListener('click', () => setViewMode('read'));
+    document.getElementById('modeBilingualBtn').addEventListener('click', () => setViewMode('bilingual'));
+    document.getElementById('modeEditBtn').addEventListener('click', () => setViewMode('edit'));
+
+    document.getElementById('themeDarkBtn').addEventListener('click', () => applyTheme('dark'));
+    document.getElementById('themeEmeraldBtn').addEventListener('click', () => applyTheme('emerald'));
+    document.getElementById('themeSepiaBtn').addEventListener('click', () => applyTheme('sepia'));
+    document.getElementById('themeLightBtn').addEventListener('click', () => applyTheme('light'));
+
+    document.getElementById('fontMinusBtn').addEventListener('click', () => {
+      appState.fontSize = Math.max(14, appState.fontSize - 2);
+      updateHeaderAndBadges();
+      saveAppState();
+    });
+    document.getElementById('fontPlusBtn').addEventListener('click', () => {
+      appState.fontSize = Math.min(32, appState.fontSize + 2);
+      updateHeaderAndBadges();
+      saveAppState();
+    });
+
+    document.getElementById('quickPolishToggleBtn').addEventListener('click', () => {
+      appState.editorialPolish = !appState.editorialPolish;
+      document.getElementById('editorialPolishCheck').checked = appState.editorialPolish;
+      updateHeaderAndBadges();
+      saveAppState();
+      showToast(appState.editorialPolish ? 'เปิดโหมดเกลาสำนวนบรรณาธิการแล้ว' : 'ปิดโหมดเกลาสำนวนแล้ว', '✍️');
+    });
+
+    document.getElementById('copyChapterBtn').addEventListener('click', () => {
+      const chap = appState.chapters.find(c => c.id === appState.currentChapterId);
+      if (!chap) return;
+      hiddenCopyBox.value = `${chap.title}\n\n${chap.content}`;
+      hiddenCopyBox.select();
+      document.execCommand('copy');
+      showToast('คัดลอกเนื้อหาตอนนี้ลงคลิปบอร์ดแล้ว', '📋');
+    });
+
+    document.getElementById('deleteChapterBtn').addEventListener('click', () => {
+      if (appState.currentChapterId) promptDeleteChapter(appState.currentChapterId);
+    });
+    document.getElementById('cancelDeleteBtn').addEventListener('click', () => closeModal('confirmDeleteModal'));
+    document.getElementById('confirmDeleteBtn').addEventListener('click', executeDeleteChapter);
+
+    prevChapterBtn.addEventListener('click', () => {
+      const idx = appState.chapters.findIndex(c => c.id === appState.currentChapterId);
+      if (idx > 0) selectChapter(appState.chapters[idx - 1].id);
+    });
+    nextChapterBtn.addEventListener('click', () => {
+      const idx = appState.chapters.findIndex(c => c.id === appState.currentChapterId);
+      if (idx >= 0 && idx < appState.chapters.length - 1) selectChapter(appState.chapters[idx + 1].id);
+    });
+
+    readViewContainer.addEventListener('scroll', () => {
+      updateReadingProgress();
+      if (appState.currentChapterId) {
+        appState.scrollPositions[appState.currentChapterId] = readViewContainer.scrollTop;
+      }
+    });
+
+    document.getElementById('autoFormatTextBtn').addEventListener('click', () => {
+      const lines = editChapterContentTextarea.value.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      editChapterContentTextarea.value = lines.join('\n\n');
+      showToast('จัดย่อหน้าเรียบร้อย', '✨');
+    });
+
+    document.getElementById('saveEditBtn').addEventListener('click', () => {
+      const chap = appState.chapters.find(c => c.id === appState.currentChapterId);
+      if (chap) {
+        chap.title = editChapterTitleInput.value.trim() || chap.title;
+        chap.content = editChapterContentTextarea.value.trim();
+        saveAppState();
+        renderChapterList();
+      }
+      setViewMode('read');
+      showToast('บันทึกการแก้ไขแล้ว', '✅');
+    });
+
+    // Modal 1: Auto Translate
+    document.getElementById('openAutoTranslateBtn').addEventListener('click', () => {
+      document.getElementById('translationStyleSelect').value = appState.translationStyle;
+      document.getElementById('editorialPolishCheck').checked = appState.editorialPolish;
+      document.getElementById('translateErrorBox').classList.add('hidden');
+      updateDetectedPreview();
+      openModal('autoTranslateModal');
+    });
+    document.getElementById('closeAutoTranslateBtn').addEventListener('click', () => {
+      if (!isTranslating) closeModal('autoTranslateModal');
+    });
+
+    document.getElementById('rawChineseInput').addEventListener('input', updateDetectedPreview);
+    document.getElementById('cleanJunkNowBtn').addEventListener('click', () => {
+      const input = document.getElementById('rawChineseInput');
+      input.value = cleanChineseWebJunk(input.value);
+      updateDetectedPreview();
+      showToast('ล้างขยะหน้าเว็บเรียบร้อย', '🧹');
+    });
+
+    document.getElementById('stopTranslateBtn').addEventListener('click', () => {
+      shouldStopTranslation = true;
+      if (activeAbortController) activeAbortController.abort();
+      showToast('กำลังหยุดการแปล...', '⏹');
+    });
+
+    document.getElementById('startAutoTranslateBtn').addEventListener('click', async () => {
+      if (isTranslating) return;
+      const raw = document.getElementById('rawChineseInput').value;
+      const chaptersToTranslate = splitChineseChapters(raw);
+      const errBox = document.getElementById('translateErrorBox');
+      errBox.classList.add('hidden');
 
       if (chaptersToTranslate.length === 0) {
-        el.translateErrorBox.textContent = 'ไม่พบเนื้อหานิยายภาษาจีน กรุณาวางข้อความต้นฉบับก่อนกดแปลครับ';
-        el.translateErrorBox.classList.remove('hidden');
+        errBox.textContent = 'ไม่พบข้อความภาษาจีนที่สามารถแปลได้ กรุณาวางเนื้อหาก่อนครับ';
+        errBox.classList.remove('hidden');
         return;
       }
-
-      appState.translationStyle = el.translationStyleSelect.value;
-      appState.editorialPolish = el.editorialPolishCheck.checked;
-      saveAppState();
-      updatePolishToggleUI();
 
       isTranslating = true;
       shouldStopTranslation = false;
-      el.translateErrorBox.classList.add('hidden');
-      el.startAutoTranslateBtn.disabled = true;
-      el.stopTranslateBtn.classList.remove('hidden');
-      el.stopTranslateBtn.textContent = '⏹ หยุดแปล';
+      appState.translationStyle = document.getElementById('translationStyleSelect').value;
+      appState.editorialPolish = document.getElementById('editorialPolishCheck').checked;
+      const extractGloss = document.getElementById('autoExtractGlossaryCheck').checked;
+      saveAppState();
 
-      const extractGlossary = el.autoExtractGlossaryCheck.checked;
-      let createdCount = 0;
+      const startBtn = document.getElementById('startAutoTranslateBtn');
+      const stopBtn = document.getElementById('stopTranslateBtn');
+      startBtn.disabled = true;
+      stopBtn.classList.remove('hidden');
+
+      let successCount = 0;
 
       try {
         for (let i = 0; i < chaptersToTranslate.length; i++) {
           if (shouldStopTranslation) break;
-
           const item = chaptersToTranslate[i];
+          startBtn.innerHTML = `<span>⏳ กำลังแปลตอนที่ ${i + 1}/${chaptersToTranslate.length}...</span>`;
+
           const res = await callGeminiSinglePass(
             item.title,
             item.content,
-            extractGlossary,
+            extractGloss,
             appState.translationStyle,
             appState.editorialPolish,
             (statusText) => {
-              el.startAutoTranslateBtn.innerHTML = `<span class="animate-spin inline-block">⏳</span> <span>ตอนที่ ${i + 1}/${chaptersToTranslate.length}: ${statusText}</span>`;
+              startBtn.innerHTML = `<span>⏳ ตอนที่ ${i + 1}/${chaptersToTranslate.length}: ${escapeHtml(statusText)}</span>`;
             }
           );
 
-          const newCh = {
-            id: 'ch-' + Date.now() + '-' + i,
+          if (res.detectedGenre && !appState.detectedGenre) {
+            appState.detectedGenre = res.detectedGenre;
+            appState.autoStyleRules = res.styleRules || '';
+          }
+
+          if (extractGloss && Array.isArray(res.extractedTerms)) {
+            res.extractedTerms.forEach(term => {
+              if (term.cn && term.th && !appState.glossary.some(g => g.cn === term.cn)) {
+                appState.glossary.push({
+                  cn: term.cn.trim(),
+                  th: term.th.replace(/[\u4e00-\u9fff]+/g, '').trim(),
+                  note: (term.note || '').replace(/[\u4e00-\u9fff]+/g, '').trim()
+                });
+              }
+            });
+          }
+
+          const newChap = {
+            id: 'chap-' + Date.now() + '-' + i,
             title: res.translatedTitle,
-            content: res.translatedContent,
-            originalTitle: item.title,
-            originalContent: item.content
+            cnTitle: item.title,
+            cnContent: item.content,
+            content: res.translatedContent
           };
 
-          appState.chapters.push(newCh);
-          appState.currentChapterId = newCh.id;
-          createdCount++;
+          appState.chapters.push(newChap);
+          if (successCount === 0) {
+            appState.currentChapterId = newChap.id;
+          }
+          successCount++;
           saveAppState();
-          renderAll();
+          updateHeaderAndBadges();
+          renderChapterList();
+          renderCurrentChapter();
         }
 
-        if (createdCount > 0) {
-          el.rawChineseInput.value = '';
+        if (successCount > 0) {
+          document.getElementById('rawChineseInput').value = '';
           updateDetectedPreview();
-          el.autoTranslateModal.classList.add('hidden');
-          el.autoTranslateModal.classList.remove('flex');
-          showToast(
-            shouldStopTranslation
-              ? `หยุดแปลแล้ว (บันทึกไว้ ${createdCount} ตอน)`
-              : `แปลเสร็จสมบูรณ์ ${createdCount} ตอน!`,
-            '🎉'
-          );
+          closeModal('autoTranslateModal');
+          showToast(`แปลสำเร็จ ${successCount} ตอนเรียบร้อย!`, '🎉');
         }
       } catch (err) {
-        if (err.message === 'USER_ABORTED') {
-          showToast('ยกเลิกการแปลเรียบร้อยแล้ว', '⏹');
-        } else {
-          el.translateErrorBox.textContent = `เกิดข้อผิดพลาด: ${err.message}`;
-          el.translateErrorBox.classList.remove('hidden');
-        }
+        errBox.textContent = `เกิดข้อผิดพลาด: ${err.message}`;
+        errBox.classList.remove('hidden');
       } finally {
         isTranslating = false;
         shouldStopTranslation = false;
-        el.startAutoTranslateBtn.disabled = false;
-        el.startAutoTranslateBtn.innerHTML = '<span>🚀 เริ่มแปลและสร้างตอนทันที</span>';
-        el.stopTranslateBtn.classList.add('hidden');
+        activeAbortController = null;
+        startBtn.disabled = false;
+        startBtn.innerHTML = '<span>🚀 เริ่มแปลและสร้างตอนทันที</span>';
+        stopBtn.classList.add('hidden');
       }
     });
 
-    // =========================================================
-    // 9. MODAL 2: Settings (API Key & Model & Backup)
-    // =========================================================
-    el.openSettingsBtn.addEventListener('click', () => {
-      el.apiKeyInput.value = appState.customApiKey || '';
-      el.modelSelectInput.value = appState.selectedModel || 'gemini-3-flash-preview';
-      el.settingsModal.classList.remove('hidden');
-      el.settingsModal.classList.add('flex');
+    // Modal 2: Settings
+    document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      document.getElementById('apiKeyInput').value = appState.customApiKey;
+      document.getElementById('modelSelectInput').value = appState.selectedModel;
+      openModal('settingsModal');
     });
-
-    el.closeSettingsBtn.addEventListener('click', () => {
-      el.settingsModal.classList.add('hidden');
-      el.settingsModal.classList.remove('flex');
-    });
-
-    el.saveSettingsBtn.addEventListener('click', () => {
-      appState.customApiKey = el.apiKeyInput.value.trim();
-      appState.selectedModel = el.modelSelectInput.value;
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => closeModal('settingsModal'));
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      appState.customApiKey = document.getElementById('apiKeyInput').value.trim();
+      appState.selectedModel = document.getElementById('modelSelectInput').value;
       saveAppState();
-      updateApiStatusUI();
-      el.settingsModal.classList.add('hidden');
-      el.settingsModal.classList.remove('flex');
-      showToast('บันทึกการตั้งค่า API Key เรียบร้อยแล้ว', '🔑');
+      updateHeaderAndBadges();
+      closeModal('settingsModal');
+      showToast('บันทึกการตั้งค่าเรียบร้อย', '🔑');
     });
 
-    el.backupJsonBtn.addEventListener('click', () => {
+    document.getElementById('backupJsonBtn').addEventListener('click', () => {
+      saveAppState();
       const blob = new Blob([JSON.stringify(projectsStore, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
+      a.href = URL.createObjectURL(blob);
       a.download = `MyNovel_Backup_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
-      URL.revokeObjectURL(url);
-      showToast('ดาวน์โหลดไฟล์สำรองข้อมูลแล้ว', '💾');
     });
 
-    el.restoreJsonInput.addEventListener('change', (e) => {
+    document.getElementById('restoreJsonInput').addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = (ev) => {
         try {
-          const imported = JSON.parse(reader.result);
+          const imported = JSON.parse(ev.target.result);
           if (imported && imported.novels) {
             projectsStore = imported;
             localStorage.setItem(PROJECTS_KEY, JSON.stringify(projectsStore));
             loadAppState();
-            renderAll();
+            updateHeaderAndBadges();
+            renderChapterList();
+            renderCurrentChapter();
+            closeModal('settingsModal');
             showToast('กู้คืนข้อมูลสำเร็จแล้ว!', '📂');
-          } else {
-            showToast('ไฟล์สำรองข้อมูลไม่ถูกต้อง', '⚠️');
           }
         } catch (err) {
-          showToast('ไม่สามารถอ่านไฟล์สำรองข้อมูลได้', '⚠️');
+          showToast('ไฟล์สำรองข้อมูลไม่ถูกต้อง', '❌');
         }
       };
       reader.readAsText(file);
     });
 
-    // =========================================================
-    // 10. MODAL 3: Glossary (คลังศัพท์)
-    // =========================================================
-    el.openGlossaryBtn.addEventListener('click', () => {
+    // Modal 3: Glossary
+    document.getElementById('openGlossaryBtn').addEventListener('click', () => {
       renderGlossaryList();
-      el.glossaryModal.classList.remove('hidden');
-      el.glossaryModal.classList.add('flex');
+      openModal('glossaryModal');
     });
-
-    el.closeGlossaryBtn.addEventListener('click', () => {
-      el.glossaryModal.classList.add('hidden');
-      el.glossaryModal.classList.remove('flex');
-    });
-
-    el.addTermBtn.addEventListener('click', () => {
-      const cn = el.newTermCnInput.value.trim();
-      const th = el.newTermThInput.value.trim();
-      if (!cn || !th) return showToast('กรุณากรอกทั้งคำจีนและคำแปลไทย', '⚠️');
+    document.getElementById('closeGlossaryBtn').addEventListener('click', () => closeModal('glossaryModal'));
+    document.getElementById('addTermBtn').addEventListener('click', () => {
+      const cn = document.getElementById('newTermCnInput').value.trim();
+      const th = document.getElementById('newTermThInput').value.trim();
+      if (!cn || !th) return;
       const existing = appState.glossary.find(g => g.cn === cn);
-      if (existing) {
-        existing.th = th;
-      } else {
-        appState.glossary.push({
-          id: 'term-' + Date.now(),
-          cn,
-          th
-        });
-      }
-      el.newTermCnInput.value = '';
-      el.newTermThInput.value = '';
+      if (existing) existing.th = th;
+      else appState.glossary.unshift({ cn, th, note: 'เพิ่มด้วยตนเอง' });
+      document.getElementById('newTermCnInput').value = '';
+      document.getElementById('newTermThInput').value = '';
       saveAppState();
+      updateHeaderAndBadges();
       renderGlossaryList();
-      showToast('เพิ่มคำศัพท์เข้าคลังแล้ว', '📖');
+      showToast('บันทึกคำศัพท์แล้ว', '📖');
     });
 
-    // =========================================================
-    // 11. MODAL 5: สลับเรื่องนิยาย (Multi-Novel Switcher)
-    // =========================================================
-    function renderNovelProjectsList() {
-      const novelsArr = Object.values(projectsStore.novels || {}).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-      el.novelProjectsList.innerHTML = novelsArr.map(novel => {
-        const isCurrent = novel.id === projectsStore.activeNovelId;
-        const chCount = (novel.chapters || []).length;
-        return `
-          <div class="flex items-center justify-between gap-2 p-3 rounded-2xl border transition-all ${
-            isCurrent ? 'bg-amber-500/15 border-amber-500 text-amber-300' : 'bg-slate-950 border-slate-800 hover:border-slate-700 text-slate-200'
-          }">
-            <button data-switch-novel="${novel.id}" class="flex-1 text-left min-w-0">
-              <div class="font-bold text-sm truncate">${escapeHtml(novel.novelTitle || 'ไม่มีชื่อเรื่อง')}</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${chCount} ตอน ${novel.detectedGenre ? `• ${escapeHtml(novel.detectedGenre)}` : ''}</div>
-            </button>
-            ${novelsArr.length > 1 ? `
-              <button data-del-novel="${novel.id}" class="p-1.5 rounded-lg text-rose-400 hover:bg-rose-950/60 text-xs shrink-0" title="ลบเรื่องนี้">🗑️</button>
-            ` : ''}
-          </div>
-        `;
-      }).join('');
-
-      el.novelProjectsList.querySelectorAll('[data-switch-novel]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const targetId = btn.getAttribute('data-switch-novel');
-          saveAppState();
-          projectsStore.activeNovelId = targetId;
-          localStorage.setItem(PROJECTS_KEY, JSON.stringify(projectsStore));
-          loadAppState();
-          renderAll();
-          el.novelSwitcherModal.classList.add('hidden');
-          el.novelSwitcherModal.classList.remove('flex');
-          showToast(`สลับไปยังเรื่อง "${appState.novelTitle}" แล้ว`, '📚');
-        });
-      });
-
-      el.novelProjectsList.querySelectorAll('[data-del-novel]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const targetId = btn.getAttribute('data-del-novel');
-          if (Object.keys(projectsStore.novels).length <= 1) return;
-          delete projectsStore.novels[targetId];
-          if (projectsStore.activeNovelId === targetId) {
-            projectsStore.activeNovelId = Object.keys(projectsStore.novels)[0];
-          }
-          localStorage.setItem(PROJECTS_KEY, JSON.stringify(projectsStore));
-          loadAppState();
-          renderNovelProjectsList();
-          renderAll();
-          showToast('ลบเรื่องนิยายแล้ว', '🗑️');
-        });
-      });
-    }
-
-    el.openNovelSwitcherBtn.addEventListener('click', () => {
-      saveAppState();
+    // Modal 5: Novel Switcher
+    document.getElementById('openNovelSwitcherBtn').addEventListener('click', () => {
       renderNovelProjectsList();
-      el.novelSwitcherModal.classList.remove('hidden');
-      el.novelSwitcherModal.classList.add('flex');
+      openModal('novelSwitcherModal');
     });
-
-    el.closeNovelSwitcherBtn.addEventListener('click', () => {
-      el.novelSwitcherModal.classList.add('hidden');
-      el.novelSwitcherModal.classList.remove('flex');
-    });
-
-    el.createNewNovelBtn.addEventListener('click', () => {
+    document.getElementById('closeNovelSwitcherBtn').addEventListener('click', () => closeModal('novelSwitcherModal'));
+    document.getElementById('createNewNovelBtn').addEventListener('click', () => {
       saveAppState();
       const newId = 'novel-' + Date.now();
       const count = Object.keys(projectsStore.novels).length + 1;
       projectsStore.novels[newId] = {
         id: newId,
-        novelTitle: `นิยายเรื่องใหม่ #${count}`,
+        novelTitle: `นิยายเรื่องที่ ${count}`,
         detectedGenre: '',
         autoStyleRules: '',
         currentChapterId: null,
@@ -1936,183 +1742,173 @@ ${chineseContent}`;
       projectsStore.activeNovelId = newId;
       localStorage.setItem(PROJECTS_KEY, JSON.stringify(projectsStore));
       loadAppState();
-      renderAll();
-      el.novelSwitcherModal.classList.add('hidden');
-      el.novelSwitcherModal.classList.remove('flex');
-      showToast('สร้างนิยายเรื่องใหม่เรียบร้อยแล้ว!', '✨');
+      updateHeaderAndBadges();
+      renderChapterList();
+      renderCurrentChapter();
+      closeModal('novelSwitcherModal');
+      showToast('สร้างนิยายเรื่องใหม่เรียบร้อย', '✨');
     });
 
-    // =========================================================
-    // 12. MODAL 6: Batch Re-translate (เลือกตอนแปลใหม่)
-    // =========================================================
-    function updateBatchSelectedCount() {
-      const checked = el.batchChapterChecklist.querySelectorAll('input[type="checkbox"]:checked').length;
-      el.batchSelectedCountText.textContent = `เลือกแล้ว ${checked} ตอน`;
+    // Modal 6: Batch Re-translate
+    function updateBatchCountText() {
+      const checked = document.querySelectorAll('#batchChapterChecklist input[type="checkbox"]:checked').length;
+      document.getElementById('batchSelectedCountText').textContent = `เลือกแล้ว ${checked} ตอน`;
     }
 
-    el.retranslateChapterBtn.addEventListener('click', () => {
-      const chaptersWithSource = appState.chapters.filter(c => (c.originalContent || '').trim().length > 0);
-      if (chaptersWithSource.length === 0) {
-        return showToast('ยังไม่มีตอนที่มีต้นฉบับภาษาจีนให้แปลใหม่', '⚠️');
+    document.getElementById('retranslateChapterBtn').addEventListener('click', () => {
+      if (appState.chapters.length === 0) {
+        showToast('ยังไม่มีตอนให้แปลใหม่', '⚠️');
+        return;
       }
+      document.getElementById('batchStyleSelect').value = appState.translationStyle;
+      document.getElementById('batchPolishCheck').checked = appState.editorialPolish;
+      document.getElementById('batchErrorBox').classList.add('hidden');
 
-      el.batchErrorBox.classList.add('hidden');
-      el.batchStyleSelect.value = appState.translationStyle || 'literary';
-      el.batchPolishCheck.checked = appState.editorialPolish;
-
-      el.batchChapterChecklist.innerHTML = appState.chapters.map((ch, idx) => {
-        const hasSource = Boolean((ch.originalContent || '').trim());
-        const isCurrent = ch.id === appState.currentChapterId && hasSource;
+      const checklist = document.getElementById('batchChapterChecklist');
+      checklist.innerHTML = appState.chapters.map((chap, idx) => {
+        const isCurrent = chap.id === appState.currentChapterId;
+        const hasCn = Boolean(chap.cnContent && chap.cnContent.trim());
         return `
-          <label class="flex items-center gap-3 p-3 rounded-2xl border ${
-            hasSource ? 'bg-slate-950 border-slate-800 hover:border-amber-500/40 cursor-pointer' : 'bg-slate-950/40 border-slate-800/40 opacity-45 cursor-not-allowed'
-          }">
-            <input type="checkbox" value="${ch.id}" ${isCurrent ? 'checked' : ''} ${hasSource ? '' : 'disabled'} class="rounded accent-amber-500 w-4 h-4 shrink-0">
+          <label class="flex items-center gap-3 p-3 rounded-2xl bg-slate-950 border border-slate-800 hover:border-amber-500/40 cursor-pointer">
+            <input type="checkbox" value="${chap.id}" ${isCurrent && hasCn ? 'checked' : ''} ${!hasCn ? 'disabled' : ''} class="rounded accent-amber-500 w-4 h-4">
             <div class="min-w-0 flex-1">
-              <div class="text-xs sm:text-sm font-semibold text-slate-100 truncate">#${idx + 1} ${escapeHtml(ch.title)}</div>
-              <div class="text-[11px] text-slate-400 truncate">${hasSource ? escapeHtml(ch.originalTitle || 'มีต้นฉบับภาษาจีน') : 'ไม่มีต้นฉบับภาษาจีน'}</div>
+              <div class="text-xs sm:text-sm font-semibold text-white truncate">#${idx + 1} ${escapeHtml(chap.title)}</div>
+              <div class="text-[11px] text-slate-400 truncate">${hasCn ? escapeHtml(chap.cnTitle || 'มีต้นฉบับจีนพร้อมแปลใหม่') : 'ไม่มีต้นฉบับจีน (เพิ่มด้วยตนเอง)'}</div>
             </div>
           </label>
         `;
       }).join('');
 
-      el.batchChapterChecklist.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-        cb.addEventListener('change', updateBatchSelectedCount);
+      checklist.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', updateBatchCountText);
       });
-
-      updateBatchSelectedCount();
-      el.batchRetranslateModal.classList.remove('hidden');
-      el.batchRetranslateModal.classList.add('flex');
+      updateBatchCountText();
+      openModal('batchRetranslateModal');
     });
 
-    el.closeBatchRetranslateBtn.addEventListener('click', () => {
-      if (isTranslating) return showToast('กำลังแปลอยู่ กรุณากดหยุดแปลก่อนปิดหน้าต่าง', '⏳');
-      el.batchRetranslateModal.classList.add('hidden');
-      el.batchRetranslateModal.classList.remove('flex');
+    document.getElementById('closeBatchRetranslateBtn').addEventListener('click', () => {
+      if (!isTranslating) closeModal('batchRetranslateModal');
     });
-
-    el.selectAllRetranslateBtn.addEventListener('click', () => {
-      el.batchChapterChecklist.querySelectorAll('input[type="checkbox"]:not(:disabled)').forEach(cb => cb.checked = true);
-      updateBatchSelectedCount();
+    document.getElementById('selectAllRetranslateBtn').addEventListener('click', () => {
+      document.querySelectorAll('#batchChapterChecklist input[type="checkbox"]:not(:disabled)').forEach(cb => cb.checked = true);
+      updateBatchCountText();
     });
-
-    el.deselectAllRetranslateBtn.addEventListener('click', () => {
-      el.batchChapterChecklist.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
-      updateBatchSelectedCount();
+    document.getElementById('deselectAllRetranslateBtn').addEventListener('click', () => {
+      document.querySelectorAll('#batchChapterChecklist input[type="checkbox"]').forEach(cb => cb.checked = false);
+      updateBatchCountText();
     });
-
-    el.stopBatchRetranslateBtn.addEventListener('click', () => {
+    document.getElementById('stopBatchRetranslateBtn').addEventListener('click', () => {
       shouldStopTranslation = true;
       if (activeAbortController) activeAbortController.abort();
-      el.stopBatchRetranslateBtn.textContent = 'กำลังยกเลิก...';
     });
 
-    el.startBatchRetranslateBtn.addEventListener('click', async () => {
+    document.getElementById('startBatchRetranslateBtn').addEventListener('click', async () => {
       if (isTranslating) return;
-      const selectedIds = Array.from(el.batchChapterChecklist.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+      const selectedIds = Array.from(document.querySelectorAll('#batchChapterChecklist input[type="checkbox"]:checked')).map(cb => cb.value);
+      const errBox = document.getElementById('batchErrorBox');
+      errBox.classList.add('hidden');
+
       if (selectedIds.length === 0) {
-        el.batchErrorBox.textContent = 'กรุณาติ๊กเลือกอย่างน้อย 1 ตอนก่อนกดเริ่มแปลใหม่ครับ';
-        el.batchErrorBox.classList.remove('hidden');
+        errBox.textContent = 'กรุณาเลือกอย่างน้อย 1 ตอนครับ';
+        errBox.classList.remove('hidden');
         return;
       }
 
-      const styleKey = el.batchStyleSelect.value;
-      const usePolish = el.batchPolishCheck.checked;
-
       isTranslating = true;
       shouldStopTranslation = false;
-      el.batchErrorBox.classList.add('hidden');
-      el.startBatchRetranslateBtn.disabled = true;
-      el.stopBatchRetranslateBtn.classList.remove('hidden');
-      el.stopBatchRetranslateBtn.textContent = '⏹ หยุดแปล';
+      const styleKey = document.getElementById('batchStyleSelect').value;
+      const usePolish = document.getElementById('batchPolishCheck').checked;
+      const startBtn = document.getElementById('startBatchRetranslateBtn');
+      const stopBtn = document.getElementById('stopBatchRetranslateBtn');
+      startBtn.disabled = true;
+      stopBtn.classList.remove('hidden');
 
-      let updatedCount = 0;
-
+      let done = 0;
       try {
         for (let i = 0; i < selectedIds.length; i++) {
           if (shouldStopTranslation) break;
-          const ch = appState.chapters.find(c => c.id === selectedIds[i]);
-          if (!ch || !ch.originalContent) continue;
+          const chap = appState.chapters.find(c => c.id === selectedIds[i]);
+          if (!chap || !chap.cnContent) continue;
 
+          startBtn.textContent = `⏳ กำลังแปลใหม่ (${i + 1}/${selectedIds.length})...`;
           const res = await callGeminiSinglePass(
-            ch.originalTitle || ch.title,
-            ch.originalContent,
-            true,
+            chap.cnTitle || chap.title,
+            chap.cnContent,
+            false,
             styleKey,
             usePolish,
-            (statusText) => {
-              el.startBatchRetranslateBtn.textContent = `⏳ ตอนที่ ${i + 1}/${selectedIds.length}: ${statusText}`;
-            }
+            null
           );
 
-          ch.title = res.translatedTitle;
-          ch.content = res.translatedContent;
-          updatedCount++;
+          chap.title = res.translatedTitle;
+          chap.content = res.translatedContent;
+          done++;
           saveAppState();
-          renderAll();
+          renderChapterList();
+          if (chap.id === appState.currentChapterId) renderCurrentChapter();
         }
 
-        if (updatedCount > 0) {
-          el.batchRetranslateModal.classList.add('hidden');
-          el.batchRetranslateModal.classList.remove('flex');
-          showToast(`แปลใหม่สำเร็จ ${updatedCount} ตอน!`, '🎉');
+        if (done > 0) {
+          closeModal('batchRetranslateModal');
+          showToast(`แปลใหม่สำเร็จ ${done} ตอน!`, '🔄');
         }
       } catch (err) {
-        if (err.message === 'USER_ABORTED') {
-          showToast('ยกเลิกการแปลใหม่แล้ว', '⏹');
-        } else {
-          el.batchErrorBox.textContent = `เกิดข้อผิดพลาด: ${err.message}`;
-          el.batchErrorBox.classList.remove('hidden');
-        }
+        errBox.textContent = `เกิดข้อผิดพลาด: ${err.message}`;
+        errBox.classList.remove('hidden');
       } finally {
         isTranslating = false;
         shouldStopTranslation = false;
-        el.startBatchRetranslateBtn.disabled = false;
-        el.startBatchRetranslateBtn.textContent = '🔄 เริ่มแปลใหม่ตอนที่เลือก';
-        el.stopBatchRetranslateBtn.classList.add('hidden');
+        activeAbortController = null;
+        startBtn.disabled = false;
+        startBtn.textContent = '🔄 เริ่มแปลใหม่ตอนที่เลือก';
+        stopBtn.classList.add('hidden');
       }
     });
 
-    // =========================================================
-    // 13. Export ZIP
-    // =========================================================
-    el.exportZipBtn.addEventListener('click', async () => {
+    // Export ZIP
+    document.getElementById('exportZipBtn').addEventListener('click', async () => {
       if (appState.chapters.length === 0) {
-        return showToast('ยังไม่มีตอนนิยายให้ส่งออก', '⚠️');
+        showToast('ยังไม่มีตอนนิยายสำหรับส่งออก', '⚠️');
+        return;
       }
-      try {
-        const zip = new JSZip();
-        const safeBookName = (appState.novelTitle || 'MyNovel').replace(/[\\/:*?"<>|]/g, '_');
-        const folder = zip.folder(safeBookName);
+      const zip = new JSZip();
+      const safeTitle = (appState.novelTitle || 'MyNovel').replace(/[\\/:*?"<>|]/g, '_');
+      const folder = zip.folder(safeTitle);
+      let fullBookText = `${appState.novelTitle}\n==============================\n\n`;
 
-        let mergedFullText = `${appState.novelTitle}\n====================================\n\n`;
+      appState.chapters.forEach((chap, idx) => {
+        const num = String(idx + 1).padStart(3, '0');
+        const fileTitle = (chap.title || `ตอนที่_${idx + 1}`).replace(/[\\/:*?"<>|]/g, '_');
+        const text = `${chap.title}\n\n${chap.content}\n`;
+        folder.file(`${num}_${fileTitle}.txt`, text);
+        fullBookText += `${text}\n----------------------------------------\n\n`;
+      });
 
-        appState.chapters.forEach((ch, idx) => {
-          const numStr = String(idx + 1).padStart(3, '0');
-          const safeTitle = (ch.title || `ตอนที่_${idx + 1}`).replace(/[\\/:*?"<>|]/g, '_');
-          const chapterBody = `${ch.title}\n\n${ch.content}\n`;
-          folder.file(`${numStr}_${safeTitle}.txt`, chapterBody);
-          mergedFullText += `${chapterBody}\n------------------------------------\n\n`;
-        });
-
-        folder.file(`000_รวมทุกตอน_${safeBookName}.txt`, mergedFullText);
-
-        const blob = await zip.generateAsync({ type: 'blob' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${safeBookName}.zip`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast(`ส่งออกไฟล์ ${safeBookName}.zip สำเร็จ!`, '📥');
-      } catch (err) {
-        showToast('เกิดข้อผิดพลาดในการสร้างไฟล์ ZIP', '⚠️');
-      }
+      folder.file(`000_รวมทุกตอน_${safeTitle}.txt`, fullBookText);
+      const blob = await zip.generateAsync({ type: 'blob' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${safeTitle}_${appState.chapters.length}_ตอน.zip`;
+      a.click();
+      showToast('ดาวน์โหลดไฟล์ .zip เรียบร้อย!', '📥');
     });
 
-    // เริ่มทำงานเมื่อโหลดหน้าเว็บเสร็จ
-    loadAppState();
-    renderAll();
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (appState.viewMode === 'edit') return;
+      if (e.key === 'ArrowLeft') prevChapterBtn.click();
+      if (e.key === 'ArrowRight') nextChapterBtn.click();
+    });
+
+    // เริ่มต้นทำงานทันทีเมื่อโหลดหน้าเว็บ
+    window.addEventListener('DOMContentLoaded', () => {
+      loadAppState();
+      applyTheme(appState.readerTheme);
+      updateHeaderAndBadges();
+      renderChapterList();
+      renderCurrentChapter();
+    });
   </script>
 </body>
 </html>
