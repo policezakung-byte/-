@@ -269,7 +269,7 @@
           <h1 id="readChapterTitle" class="text-2xl sm:text-3xl font-bold mb-7 pb-5 border-b border-inherit leading-snug">
             ยินดีต้อนรับสู่ MyNovel Studio
           </h1>
-          <article id="readChapterContent" class="novel-reader space-y-6 text-[20px]">
+          <article id="readChapterContent" class="novel-reader space-y-4 text-[20px]">
             <div class="p-6 sm:p-8 rounded-2xl surface-bg border space-y-4">
               <h2 class="text-lg sm:text-xl font-bold text-amber-500">เริ่มต้นใช้งานใน 2 ขั้นตอน</h2>
               <div class="space-y-2.5 text-sm muted-text">
@@ -1186,16 +1186,13 @@ ${chineseContent}
           html += `
             <div class="p-4 rounded-2xl surface-bg border space-y-2">
               ${cnLine ? `<p class="text-xs sm:text-sm muted-text leading-relaxed">${escapeHtml(cnLine)}</p>` : ''}
-              <p class="indent-8 leading-relaxed">${escapeHtml(thLine)}</p>
+              <p class="leading-relaxed">${escapeHtml(thLine)}</p>
             </div>`;
         }
         readChapterContent.innerHTML = html || '<p class="muted-text">ไม่มีเนื้อหา</p>';
       } else {
         readChapterContent.innerHTML = thParas.length > 0
-          ? thParas.map(p => {
-              const isShortLine = p.length < 35;
-              return `<p class="${isShortLine ? 'font-medium opacity-95' : 'indent-8'}">${escapeHtml(p)}</p>`;
-            }).join('')
+          ? thParas.map(p => `<p class="leading-[1.95]">${escapeHtml(p)}</p>`).join('')
           : '<p class="muted-text">ไม่มีเนื้อหา</p>';
       }
 
