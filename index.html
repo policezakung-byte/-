@@ -206,10 +206,11 @@
       <ul id="chapterList" class="flex-1 overflow-y-auto p-2 space-y-1"></ul>
 
       <!-- ปุ่มเพิ่มตอนเปล่าด้านล่าง -->
-      <div class="p-2.5 border-t border-inherit">
+      <div class="p-2.5 border-t border-inherit space-y-1.5">
         <button id="addEmptyChapterBtn" class="w-full py-2 px-3 rounded-xl elevated-bg border hover:opacity-85 text-xs font-medium flex items-center justify-center gap-1.5 transition-all">
           <span>+ เพิ่มตอนเปล่าด้วยตนเอง</span>
         </button>
+        <div class="text-[10px] text-center muted-text opacity-50">MyNovel Studio • Qidian Parser v3.5</div>
       </div>
     </aside>
 
@@ -564,10 +565,10 @@
 
   <script>
     // =========================================================
-    // 1. สถานะหลักของแอปและระบบบันทึกข้อมูลลง LocalStorage (รองรับหลายเรื่อง)
+    // 1. สถานะหลักของแอปและระบบบันทึกข้อมูลลง LocalStorage
     // =========================================================
-    const STORAGE_KEY = 'mynovel_studio_v3_data';
     const PROJECTS_KEY = 'mynovel_studio_projects_v1';
+    const STORAGE_KEY = 'mynovel_studio_v3_data';
 
     let projectsStore = {
       activeNovelId: 'novel-default',
@@ -727,13 +728,19 @@
     }
 
     // =========================================================
-    // 2. ระบบล้างขยะหน้าเว็บจีน & ตัดแบ่งตอนอัจฉริยะ (รวบหัวตอนซ้ำ)
+    // 2. ระบบล้างขยะหน้าเว็บจีน & ตัดแบ่งตอนอัจฉริยะ (รองรับ Qidian 100%)
     // =========================================================
     function cleanChineseWebJunk(rawText) {
       if (!rawText) return '';
+
+      // 1) แยกหัวตอนที่ติดอยู่ท้ายบรรทัดก่อนหน้า (เช่น จาก Qidian ที่มีเลขคอมเมนต์คั่น: “开火！”6第2章 全力开火8)
+      let normalized = rawText.replace(/([”"’'。！？…\)\）0-9\u4e00-\u9fff])\s*(第[0-9一二三四五六七八九十百千万零两]+章)/g, '$1\n$2');
+
       const junkPatterns = [
         /^.*(上一章|下一章|返回目录|加入书签|投推荐票|求月票|求推荐票|求订阅|求收藏|本章完|（本章完）|\(本章完\)|本章未完|点击下一页|请记住本站|笔趣阁|起点中文网|纵横中文网|晋江文学城|顶点小说|飘天文学|手机阅读|最新章节|无弹窗|广告|PS：|ps：|作者有话说).*$/i,
-        /^\d{4}[-/年]\d{1,2}[-/月]\d{1,2}日?.*(作者|字数|阅读|发布).*$/i,
+        /^\d{4}[-/年]\d{1,2}[-/月]\d{1,2}日?(\s+\d{1,2}:\d{2}(:\d{2})?)?.*$/i,
+        /^\d+\s*字$/,
+        /^[1-9]\d{0,2}$/,
         /^作者[：:]\s*.*$/i,
         /^https?:\/\/.*$/i,
         /^www\..*$/i,
@@ -741,7 +748,7 @@
         /^[\s\-=_*#•·]+$/
       ];
 
-      const lines = rawText.split(/\r?\n/);
+      const lines = normalized.split(/\r?\n/);
       const cleanedLines = [];
 
       for (let line of lines) {
@@ -749,6 +756,10 @@
         if (!trimmed) continue;
 
         trimmed = trimmed.replace(/[（(]本章完[)）]/g, '').trim();
+        if (!trimmed) continue;
+
+        // ตัดเลขยอดคอมเมนต์ท้ายย่อหน้าของ Qidian (เช่น 63, 42, 113 หลังเครื่องหมายวรรคตอน)
+        trimmed = trimmed.replace(/([。！？…”"’'）\)])\d{1,4}$/, '$1').trim();
         if (!trimmed) continue;
 
         let isJunk = false;
@@ -772,11 +783,8 @@
     }
 
     function splitChineseChapters(rawText) {
-      let cleaned = cleanChineseWebJunk(rawText);
+      const cleaned = cleanChineseWebJunk(rawText);
       if (!cleaned) return [];
-
-      // แยกหัวตอนที่ติดอยู่ท้ายบรรทัดก่อนหน้า (เช่น จากเว็บ Qidian ที่มีเลขคอมเมนต์คั่น: “开火！”6第2章 全力开火8)
-      cleaned = cleaned.replace(/([”"’'。！？…\)\）0-9])\s*(第[0-9一二三四五六七八九十百千万零两]+章)/g, '$1\n$2');
 
       const lines = cleaned.split('\n');
       const chapterHeaderRegex = /^(第[0-9一二三四五六七八九十百千万零两]+章[^\n]*|第\d+节[^\n]*|Chapter\s*\d+[^\n]*|\d+[\.、]\s*[^\n]{1,35})$/i;
@@ -787,10 +795,13 @@
       let currentLines = [];
 
       for (const line of lines) {
-        if (chapterHeaderRegex.test(line) && line.length <= 45) {
-          const newTag = extractChapterNumberTag(line);
+        if (chapterHeaderRegex.test(line) && line.length <= 55) {
+          // ตัดเลขยอดคอมเมนต์ท้ายชื่อตอน Qidian ออก (เช่น 第1章 死城怪物70 -> 第1章 死城怪物)
+          const cleanTitleLine = line.replace(/([\u4e00-\u9fff？?！!》」])\d{1,4}$/, '$1').trim();
+          const newTag = extractChapterNumberTag(cleanTitleLine);
+
           if (currentLines.length === 0 || newTag === currentTitleTag) {
-            currentTitle = line;
+            currentTitle = cleanTitleLine;
             currentTitleTag = newTag;
             continue;
           }
@@ -798,10 +809,14 @@
             title: currentTitle || `ตอนที่ ${appState.chapters.length + rawChapters.length + 1}`,
             content: currentLines.join('\n')
           });
-          currentTitle = line;
+          currentTitle = cleanTitleLine;
           currentTitleTag = newTag;
           currentLines = [];
         } else {
+          // ข้ามบรรทัดชื่อเรื่อง/นามปากกาสั้นๆ ที่อยู่ใต้หัวตอน Qidian ทันที
+          if (currentTitle && currentLines.length === 0 && line.length <= 20 && !/[。！？，、：“”"']/.test(line)) {
+            continue;
+          }
           currentLines.push(line);
         }
       }
@@ -813,16 +828,7 @@
         });
       }
 
-      const merged = [];
-      for (const ch of rawChapters) {
-        if (merged.length > 0 && ch.content.length < 120) {
-          merged[merged.length - 1].content += '\n' + ch.title + '\n' + ch.content;
-        } else {
-          merged.push(ch);
-        }
-      }
-
-      return merged;
+      return rawChapters;
     }
 
     // =========================================================
