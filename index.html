@@ -1192,7 +1192,7 @@ ${chineseContent}
         readChapterContent.innerHTML = html || '<p class="muted-text">ไม่มีเนื้อหา</p>';
       } else {
         readChapterContent.innerHTML = thParas.length > 0
-          ? thParas.map(p => `<p class="leading-[1.95]">${escapeHtml(p)}</p>`).join('')
+          ? thParas.map(p => `<p class="indent-8 leading-[1.95]">${escapeHtml(p)}</p>`).join('')
           : '<p class="muted-text">ไม่มีเนื้อหา</p>';
       }
 
